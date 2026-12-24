@@ -80,7 +80,7 @@ jobs:
             assets      = $manifestAssets
           } | ConvertTo-Json -Depth 5 | Out-File -FilePath "artifacts/release_manifest.json" -Encoding utf8
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: TrueFrame ${{ steps.ver.outputs.tag }}
