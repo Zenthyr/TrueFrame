@@ -1,0 +1,88 @@
+name: Release win-x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Manual release tag (e.g. v0.1.0-test)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Resolve Version Tag
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+      - name: Run Tests
+        run: dotnet test TrueFrame.sln -c Release -r win-x64 --verbosity minimal
+      - name: Publish Self-Contained win-x64
+        env:
+          CI: true
+        run: >
+          dotnet publish src/TrueFrame/TrueFrame.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false
+          -o publish/TrueFrame-win-x64
+      - name: Package Portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $zip = "artifacts/TrueFrame-${{ steps.ver.outputs.tag }}-win-x64-portable.zip"
+          Compress-Archive -Path "publish/TrueFrame-win-x64/*" -DestinationPath $zip -Force
+      - name: Build Installer (if present)
+        shell: pwsh
+        run: |
+          if (Test-Path "installer/TrueFrame.iss") {
+            choco install innosetup -y --no-progress
+            & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" "/DSourceDir=..\publish\TrueFrame-win-x64" "/O..\artifacts" "installer/TrueFrame.iss"
+          }
+      - name: Generate SHA256SUMS & Updater Manifest
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $repo = "${{ github.repository }}"
+          $assets = Get-ChildItem -Path "artifacts" -File | Where-Object { $_.Extension -in ".zip", ".exe" }
+          $sums = @()
+          $manifestAssets = @()
+          foreach ($a in $assets) {
+            $hash = (Get-FileHash -Path $a.FullName -Algorithm SHA256).Hash.ToLower()
+            $sums += "$hash  $($a.Name)"
+            $manifestAssets += [ordered]@{
+              name        = $a.Name
+              sha256      = $hash
+              sizeBytes   = $a.Length
+              downloadUrl = "https://github.com/$repo/releases/download/$tag/$($a.Name)"
+            }
+          }
+          $sums | Out-File -FilePath "artifacts/SHA256SUMS.txt" -Encoding ascii
+          [ordered]@{
+            app         = "TrueFrame"
+            tag         = $tag
+            version     = "${{ steps.ver.outputs.version }}"
+            publishedAt = (Get-Date).ToUniversalTime().ToString("o")
+            notesUrl    = "https://github.com/$repo/releases/tag/$tag"
+            assets      = $manifestAssets
+          } | ConvertTo-Json -Depth 5 | Out-File -FilePath "artifacts/release_manifest.json" -Encoding utf8
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: TrueFrame ${{ steps.ver.outputs.tag }}
+          generate_release_notes: true
+          files: artifacts/*

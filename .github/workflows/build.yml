@@ -1,0 +1,46 @@
+name: Build, Test & Safety Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore TrueFrame.sln -r win-x64
+      - name: Build (win-x64 Release)
+        env:
+          CI: true
+        run: dotnet build TrueFrame.sln -c Release -r win-x64 --no-restore
+      - name: Test
+        run: dotnet test TrueFrame.sln -c Release -r win-x64 --no-build --verbosity normal
+      - name: Validate JSON
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path "src/TrueFrame" -Recurse -Filter "*.json" -ErrorAction SilentlyContinue
+          foreach ($f in $files) {
+            Get-Content $f.FullName -Raw | ConvertFrom-Json | Out-Null
+            Write-Host "OK: $($f.Name)"
+          }
+      - name: Safety Guardrail Check
+        shell: pwsh
+        run: |
+          $manifests = Get-ChildItem -Path "src/TrueFrame" -Recurse -Filter "app.manifest" -ErrorAction SilentlyContinue
+          foreach ($m in $manifests) {
+            if ((Get-Content $m.FullName -Raw) -match 'level="requireAdministrator"') {
+              Write-Error "FAIL: app.manifest must stay asInvoker."
+              exit 1
+            }
+          }
