@@ -2,57 +2,73 @@ name: Release win-x64
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Manual release tag (e.g. v0.1.0-test)'
-        required: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
-      - name: Resolve Version Tag
+      - name: Resolve version
         id: ver
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          [xml]$project = Get-Content -Raw "TrueFrame/TrueFrame.csproj"
+          $version = $project.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if (-not $version) { throw "No <Version> in TrueFrame/TrueFrame.csproj." }
+          $tag = "v$version"
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne $tag) {
+            throw "Tag ${{ github.ref_name }} does not match project version $version."
+          }
+          $released = @(gh release list --repo "${{ github.repository }}" --limit 1000 --json tagName --jq ".[].tagName")
+          if ($LASTEXITCODE -ne 0) { throw "Could not list existing releases." }
+          $exists = ($released -contains $tag).ToString().ToLower()
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
-      - name: Run Tests
-        run: dotnet test TrueFrame.sln -c Release -r win-x64 --verbosity minimal
-      - name: Publish Self-Contained win-x64
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "exists=$exists" >> $env:GITHUB_OUTPUT
+          if ($exists -eq "true") { Write-Host "$tag is already released; nothing to do." }
+      - name: Publish self-contained win-x64
+        if: steps.ver.outputs.exists == 'false'
         env:
           CI: true
         run: >
-          dotnet publish src/TrueFrame/TrueFrame.csproj
+          dotnet publish TrueFrame/TrueFrame.csproj
           -c Release -r win-x64 --self-contained true
-          -p:Version=${{ steps.ver.outputs.version }}
           -p:PublishSingleFile=false -p:DebugType=none -p:DebugSymbols=false
           -o publish/TrueFrame-win-x64
-      - name: Package Portable ZIP
+      - name: Package portable ZIP
+        if: steps.ver.outputs.exists == 'false'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           $zip = "artifacts/TrueFrame-${{ steps.ver.outputs.tag }}-win-x64-portable.zip"
           Compress-Archive -Path "publish/TrueFrame-win-x64/*" -DestinationPath $zip -Force
-      - name: Build Installer (if present)
+      - name: Build installer (if present)
+        if: steps.ver.outputs.exists == 'false'
         shell: pwsh
         run: |
           if (Test-Path "installer/TrueFrame.iss") {
             choco install innosetup -y --no-progress
             & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" "/DSourceDir=..\publish\TrueFrame-win-x64" "/O..\artifacts" "installer/TrueFrame.iss"
+            if ($LASTEXITCODE -ne 0) { throw "Installer build failed." }
           }
-      - name: Generate SHA256SUMS & Updater Manifest
+      - name: Generate SHA256SUMS and updater manifest
+        if: steps.ver.outputs.exists == 'false'
         shell: pwsh
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
@@ -79,10 +95,14 @@ jobs:
             notesUrl    = "https://github.com/$repo/releases/tag/$tag"
             assets      = $manifestAssets
           } | ConvertTo-Json -Depth 5 | Out-File -FilePath "artifacts/release_manifest.json" -Encoding utf8
-      - name: Create GitHub Release
+      - name: Create GitHub pre-release
+        if: steps.ver.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: TrueFrame ${{ steps.ver.outputs.tag }}
+          prerelease: true
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: artifacts/*

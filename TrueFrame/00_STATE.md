@@ -1,13 +1,13 @@
 # TrueFrame state
-Version: 0.89.1
+Version: 0.89.2
 Spec: v3.5 Final + TrueFrame_Spec_v3.5_Corrections.txt (both in repo)
 SDK: .NET 8
 Units (= Corrections "Step 1"; spec phases 5-7 follow Steps 2-4):
 - [x] P1.1 PrivilegeService
 - [x] P1.2 split backup stores + --restore-all reporting
 - [x] P1.3 asInvoker, TweakEngine gating, relaunch helper (button pending UI)
-Last build: 0.89.0 passed GitHub Windows build and Standard User smoke test; 0.89.1 not compiled yet
-Next: push 0.89.1, check CI, then AUDIT-2 (remaining pages and services); Admin mode untested; .NET 10 retarget to plan
+Last build: 0.89.1 built on Windows, FIX-1/FIX-2 checked as Standard User; 0.89.2 changes CI only
+Next: check REL-1 run, then AUDIT-2; Admin mode untested; .NET 10 retarget to plan; src/TrueFrame and TrueFrame.sln are an old copy (decide)
 Step 2:
 - [x] P2.1 model + validation + favorites
 - [x] P2.2 Network, MMCSS
@@ -104,4 +104,5 @@ Verify/Undo plan:
 - [x] V1.2 Verify button + Ctrl+K command (unverified)
 - [x] V2.1 undo journal (unverified)
 - [x] V2.2 Ctrl+Z + history list (unverified)
-- [x] FIX-1 reboot mark clears on revert; FIX-2 row state uses backup comparison (unverified)
+- [x] FIX-1 reboot mark clears on revert; FIX-2 row state uses backup comparison
+- [x] REL-1 auto pre-release on new version (unverified)

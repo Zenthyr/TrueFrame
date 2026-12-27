@@ -1,3 +1,6 @@
+0.89.2 - 2026-12-27 - REL-1
+- Release workflow publishes a pre-release for each new version on main. Not run yet.
+
 0.89.1 - 2026-12-27 - FIX-1, FIX-2
 - Reverting before a reboot clears the reboot mark.
 - Row state reads binary, task and BCD values correctly (mouse acceleration showed Drifted). Not compiled yet.
@@ -10,6 +13,3 @@
 
 0.87.0 - 2026-12-27 - V1.2
 - Verify active tweaks button and Ctrl+K command. Partial type-check only.
-
-0.86.0 - 2026-12-27 - V1.1
-- Verify service for applied tweaks (no UI yet). Partial type-check only.
