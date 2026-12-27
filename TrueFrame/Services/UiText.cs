@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
 
 namespace TrueFrame.Services;
@@ -24,8 +25,11 @@ public sealed class UiText
     {
         try
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "Localization", language + ".json");
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            // Embedded, so a single-file build needs no Localization folder.
+            using var stream = Assembly.GetExecutingAssembly()
+                .GetManifestResourceStream("Localization." + language + ".json")
+                ?? throw new FileNotFoundException("UI strings are missing from the build.");
+            using var document = JsonDocument.Parse(stream);
             foreach (var property in document.RootElement.EnumerateObject())
                 if (property.Value.ValueKind == JsonValueKind.String)
                     strings[property.Name] = property.Value.GetString()!;

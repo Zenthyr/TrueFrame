@@ -1,3 +1,6 @@
+0.89.3 - 2026-12-27 - REL-2
+- Release publishes a single TrueFrame.exe plus native libraries; UI text is embedded. Not compiled yet.
+
 0.89.2 - 2026-12-27 - REL-1
 - Release workflow publishes a pre-release for each new version on main. Not run yet.
 
@@ -10,6 +13,3 @@
 
 0.88.0 - 2026-12-27 - V2.1
 - Undo journal and batch undo service (no UI yet). Partial type-check only.
-
-0.87.0 - 2026-12-27 - V1.2
-- Verify active tweaks button and Ctrl+K command. Partial type-check only.
