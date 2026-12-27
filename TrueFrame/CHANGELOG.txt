@@ -1,0 +1,14 @@
+0.89.0 - 2026-12-27 - V2.2
+- Ctrl+Z, palette command and undo history on Backups. Partial type-check only.
+
+0.88.0 - 2026-12-27 - V2.1
+- Undo journal and batch undo service (no UI yet). Partial type-check only.
+
+0.87.0 - 2026-12-27 - V1.2
+- Verify active tweaks button and Ctrl+K command. Partial type-check only.
+
+0.86.0 - 2026-12-27 - V1.1
+- Verify service for applied tweaks (no UI yet). Partial type-check only.
+
+0.85.1 - 2026-12-27 - compile fix
+- OverviewViewModel used the wrong ReportRow type. Partial type-check only.

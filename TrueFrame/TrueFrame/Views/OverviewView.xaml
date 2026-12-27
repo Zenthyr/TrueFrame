@@ -1,0 +1,83 @@
+<UserControl x:Class="TrueFrame.Views.OverviewView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="CardBox" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Card}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="Margin" Value="0,0,16,16"/>
+    </Style>
+    <Style x:Key="Big" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="28"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <DataTemplate x:Key="Row">
+      <DockPanel Margin="0,6">
+        <Grid DockPanel.Dock="Right">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding PageIndex}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+        <Button Margin="12,0,0,0" VerticalAlignment="Center"
+                Content="{Binding DataContext.OpenText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                CommandParameter="{Binding PageIndex}">
+        </Button>
+        </Grid>
+        <TextBlock DockPanel.Dock="Left" Width="24" VerticalAlignment="Center"
+                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{Binding Glyph}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Pass"><Setter Property="Foreground" Value="{DynamicResource Safe}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Warn"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Fail"><Setter Property="Foreground" Value="#EF4444"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center">
+          <Run FontWeight="SemiBold" Text="{Binding Name, Mode=OneWay}"/>
+          <Run Text="{Binding StatusText, Mode=OneWay, StringFormat=' · {0}'}"/>
+          <LineBreak/>
+          <Run Text="{Binding Detail, Mode=OneWay}"/>
+        </TextBlock>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel>
+    <WrapPanel Margin="0,0,0,8">
+      <Button Margin="0,0,8,8" Content="{Binding RunText}" Command="{Binding RunCommand}"/>
+      <Button Margin="0,0,8,8" Content="{Binding BufferbloatText}" ToolTip="{Binding BufferbloatTip}" Command="{Binding BufferbloatCommand}"/>
+      <Button Margin="0,0,0,8" Content="{Binding CancelText}" Command="{Binding CancelBufferbloatCommand}"/>
+      <Button Margin="8,0,0,8" Content="{Binding CopyReportText}" Command="{Binding CopyReportCommand}"/>
+      <Button Margin="8,0,0,8" Content="{Binding ExportReportText}" Command="{Binding ExportReportCommand}"/>
+    </WrapPanel>
+    <TextBlock Margin="0,0,0,16" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <UniformGrid Columns="4">
+      <Border Style="{StaticResource CardBox}"><StackPanel>
+        <TextBlock Text="{Binding ScoreLabel}" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Big}" Text="{Binding Score}"/></StackPanel></Border>
+      <Border Style="{StaticResource CardBox}"><StackPanel>
+        <TextBlock Text="{Binding PassedLabel}" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Big}" Text="{Binding Passed}"/></StackPanel></Border>
+      <Border Style="{StaticResource CardBox}"><StackPanel>
+        <TextBlock Text="{Binding AttentionLabel}" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Big}" Text="{Binding Attention}"/></StackPanel></Border>
+      <Border Style="{StaticResource CardBox}"><StackPanel>
+        <TextBlock Text="{Binding UnknownLabel}" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Big}" Text="{Binding Unknown}"/></StackPanel></Border>
+    </UniformGrid>
+    <Border Style="{StaticResource CardBox}"><StackPanel>
+      <TextBlock FontWeight="SemiBold" Text="{Binding PrioritiesLabel}"/>
+      <ItemsControl ItemsSource="{Binding Priorities}" ItemTemplate="{StaticResource Row}"/>
+    </StackPanel></Border>
+    <Border Style="{StaticResource CardBox}"><StackPanel>
+      <TextBlock FontWeight="SemiBold" Text="{Binding ChecksLabel}"/>
+      <ItemsControl ItemsSource="{Binding Checks}" ItemTemplate="{StaticResource Row}"/>
+    </StackPanel></Border>
+  </StackPanel>
+</UserControl>

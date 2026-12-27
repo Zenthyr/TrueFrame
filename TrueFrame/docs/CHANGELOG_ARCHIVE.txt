@@ -1,0 +1,311 @@
+0.85.0 - 2026-12-27 - P6.4.4.2
+- Session GPU temperature and quiet post-game tray notice. Not compiled.
+
+0.84.0 - 2026-12-27 - P6.4.4.1
+- Opt-in game session summaries; spike correlator on Benchmarks. Not compiled.
+
+0.83.0 - 2026-12-27 - P6.4.3
+- Network: NAT check, route history view, path traces saved locally. Not compiled.
+
+0.82.0 - 2026-12-27 - P6.4.2
+- Game Boost: NVIDIA frame cap, Ansel, Reflex guard. ReBAR locked. Not compiled.
+
+0.81.0 - 2026-12-27 - P6.4.1
+- UI for Lock pages in memory and controller drift/update-rate tests. Not compiled.
+
+0.80.0 - 2026-12-27 - P6.3.3.2.7
+- vi-VN: all en-US keys translated.
+
+0.79.0 - 2026-12-27 - P6.3.3.2.6
+- vi-VN: tweak tooltips part 1.
+
+0.78.0 - 2026-12-27 - P6.3.3.2.5
+- vi-VN: network, audit, bisect strings and tweak titles.
+
+0.77.0 - 2026-12-27 - P6.3.3.2.4
+- vi-VN: QoS, device check, driver and storage strings.
+
+0.76.0 - 2026-12-27 - P6.3.3.2.3
+- vi-VN: fixes, GPU, tuning, benchmark strings.
+
+0.75.0 - 2026-12-27 - P6.3.3.2.2
+- vi-VN: overview, game boost, backups, tools strings.
+
+0.74.0 - 2026-12-27 - P6.3.3.2.1
+- Language setting, vi-VN core strings with English fallback, palette caret fix. Not compiled.
+
+0.73.0 - 2026-12-27 - P6.3.3.1
+- Dark, Light and OLED themes; compact density. Not compiled.
+
+0.72.0 - 2026-12-27 - P6.3.2
+- Simple mode: score ring, three actions, live strip, four power profiles. Not compiled on Windows.
+
+0.71.0 - 2026-12-27 - P6.3.1
+- Ctrl+K command palette; Ctrl+Shift+F12 panic reset in window and tray. Not compiled on Windows.
+
+0.70.0 - 2026-12-27 - P6.2.2.3
+- --tray runs on its own Win32 loop without WPF; shared startup moved to SessionRuntime. Not compiled on Windows.
+
+0.69.0 - 2026-12-27 - P6.2.2.2
+- Start with Windows (tray, 30 s delay), recorded for revert and --restore-all. Not compiled on Windows.
+
+0.68.0 - 2026-12-27 - P6.2.2.1
+- Optional minimize to tray; a second launch shows the running window. Not compiled on Windows.
+0.67.0 - 2026-12-27 - P6.2.1
+- --tray session with quick-menu: boost, RAM purge, power profiles, pinned ping, open, relaunch, revert and exit. Not compiled on Windows.
+
+0.66.0 - 2026-12-27 - P6.1.2
+- Redacted support report, HTML/JSON/CSV export, redacted rotating app log. Partial type-check only.
+
+0.65.0 - 2026-12-27 - P6.1.1
+- Health score, conflict and drift service; two new health checks. Partial type-check only.
+
+0.64.0 - 2026-12-27 - P5.10.3.3c
+- Shader cache backup/restore (in restore-all); read-only CS2 and Apex hints. No UI yet. Not compiled.
+
+0.63.0 - 2026-12-27 - P5.10.3.3b
+- Experimental Unreal Engine.ini tuning with revert; included in restore-all. No UI yet. Not compiled.
+
+0.62.0 - 2026-12-27 - P5.10.3.3a
+- Junction folder mover with journaled rollback; included in restore-all. No UI yet. Not compiled.
+
+0.61.0 - 2026-12-27 - UI.9.3
+- Health check adds path MTU, Defender exclusions, driver regression; separate bufferbloat test. Not compiled.
+
+0.60.0 - 2026-12-27 - UI.9.2
+- Health check adds temperature, GPU hotspot, PCIe link width, USB receiver. Not compiled.
+
+0.59.0 - 2026-12-27 - UI.9.1
+- Overview page: on-demand health check, score from answered checks, fix-first list. Not compiled.
+
+0.58.0 - 2026-12-27 - UI.8.2
+- Settings page: interface size, remembered window, anti-cheat status, uninstall guidance. Not compiled.
+
+0.57.0 - 2026-12-27 - UI.8.1
+- Tools page: six cards for BIOS playbook, driver stripper, ISO builder (not built), error log, app logs, vendor links. Not compiled.
+
+0.56.0 - 2026-12-27 - UI.7
+- Backups page: saved values, single revert, Restore All Stock, manual restore point. Not compiled.
+
+0.55.0 - 2026-12-27 - UI.6.3
+- Storage page: drive audit, cache preview and purge, ReTrim, fixed pagefile, NVMe power options. Not compiled.
+
+0.54.0 - 2026-12-27 - UI.6.2
+- Benchmarks: Auto-Bisect tweak testing with confirmation, cancel and revert of kept tweaks. Not compiled.
+
+0.53.0 - 2026-12-27 - UI.6.1
+- Benchmarks page: PresentMon capture, before/after comparison, capture permission, DPC trace. Not compiled.
+
+0.52.0 - 2026-12-27 - UI.5.2.4
+- GPU & Laptop: NVIDIA driver stripper with dry run, install confirmation and rollback. Not compiled.
+
+0.51.0 - 2026-12-27 - UI.5.2.3
+- GPU & Laptop: throttle and charger audit, hardware error log, BIOS playbook with export. Not compiled.
+
+0.50.0 - 2026-12-27 - UI.5.2.2
+- GPU tuning: two saved tunes with 15 s Confirm-Keep, V/F curve, Force P0, driver profile. Not compiled.
+
+0.49.0 - 2026-12-26 - UI.5.2.1
+- GPU & Laptop page: power profiles, PCIe link and ASPM, GPU temperatures, VRR frame cap. Not compiled.
+
+0.48.0 - 2026-12-26 - UI.5.1.2
+- Game Boost: background process rule editor; saving or adding keeps unsaved edits on other profiles. Not compiled.
+
+0.47.0 - 2026-12-26 - UI.5.1.1
+- Game Boost page: game profiles, library scan, overlay cost meter. Watcher reloads after a save. Not compiled.
+
+0.46.0 - 2026-12-26 - UI.4.2
+- Audio, USB suspend and input queue apply/revert; primary display refresh check. Not compiled.
+
+0.45.0 - 2026-12-26 - UI.4.1
+- Input & USB: polling test, USB layout, DPI check. Display & Audio: audio audit. Fixes and display checks moved to UI.4.2. Not compiled.
+
+0.44.0 - 2026-12-26 - UI.3.3
+- Network page: per-game DSCP policy, firewall rule, manual Delivery Optimization cap. Not compiled.
+
+0.43.0 - 2026-12-26 - UI.3.2
+- Network page: RSS, Realtek offloads, NetBIOS and metric apply/revert; VPN metric findings. QoS and delivery throttle moved to UI.3.3. Not compiled.
+
+0.42.0 - 2026-12-26 - UI.3.1
+- Network page checks: ping, path, MTU, bufferbloat, DNS benchmark, Wi-Fi, with cancel. Not compiled.
+
+0.41.0 - 2026-12-26 - UI.2.4
+- Apply All Safe with preview; Restore All Stock sharing the --restore-all steps; no close or relaunch during a write. Not compiled.
+
+0.40.0 - 2026-12-26 - UI.2.3
+- 340px inspector drawer: details, lock reason, raw operations, revert; Esc closes. Not compiled.
+
+0.39.0 - 2026-12-26 - UI.2.2
+- Per-tweak Apply and Revert, confirmation for Advanced tweaks, result messages, reboot-needed flag. Not compiled.
+
+0.38.0 - 2026-12-26 - UI.2.1
+- Read-only tweak list on Windows, Game Boost, Network and Input & USB: risk, state, lock reason, tooltips. Not compiled.
+
+0.37.0 - 2026-12-26 - UI.1
+- Main window: sidebar (4 groups, 12 pages), Ctrl+1..9, Administrator/Standard User badge, relaunch button.
+- Added UiText string loader and CommunityToolkit.Mvvm 8.4.0. Not compiled.
+
+0.36.2 (2026-12-26) - Audit fixes
+- Startup no longer closes on failed recovery; idle-state crash recovery; hardened --restore-all; unhandled error and sign-out handling.
+- Scope of open issues: docs/ISSUES.md. Guardrail added (approved).
+
+0.36.1 (2026-12-26) - Fixes
+- Corrected stale Experimental lock message; added Windows build workflow (.github/workflows/build.yml).
+- Type check on Linux: one error left (WPF-UI package absent); two TraceEvent files not checked.
+
+0.36.0 (2026-12-26) - P5.10.3.2
+- StorageTuningService: fixed pagefile, NVMe power lock, NOPPME (labelled placebo); snapshot and revert via RegistryBackupService. No UI wiring.
+- Build: NOT compiled in full; not run on Windows
+
+0.35.0 (2026-12-26) - P5.10.3.1
+- StorageMaintenanceService: shader/temp purge (link-safe, not revertible), SSD retrim, driver-change prompt, cache free-space guard. No UI wiring.
+- Build: NOT compiled in full; not run on Windows
+
+0.34.0 (2026-12-26) - P5.10.2
+- StorageAuditService (read-only): drive type, TRIM, write cache, NVMe health/TB written, BypassIO, game install drive, free space. No UI wiring.
+- Build: NOT compiled in full; not run on Windows
+
+0.33.0 (2026-12-26) - P5.10.1
+- DpcLatencyService (ETW DPC/ISR capture, Admin, read-only) and DpcAnalysis (per-driver ranking). No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.32.0 - P5.9.2 Auto-Bisect, ETW spike correlation (adds TraceEvent), --benchmark/--bisect. Capture now rejects linked folders. Not compiled.
+
+0.31.0 - P5.9.1 PresentMon capture, CSV stats, compare, driver regression, Performance Log Users unlock. Not compiled.
+
+0.30.1 - Guardrail added (approved): audio effect properties store.
+
+0.30.0 - P5.8 input: raw mouse timing, XInput drift/rate tester, DPI saturation, queue sizes, USB suspend, 1:1 curves in mouse_accel. Not compiled.
+
+0.29.0 - P5.7.2 audio apply/revert (Admin; ducking is per-user). Fixed: audit read APO bypass from the wrong property store. Not compiled.
+
+0.28.0 - P5.7.1 audio audit (read-only): endpoints, sample-rate mismatch, Bluetooth HFP, spatial, exclusive mode, audiodg CPU. Not compiled.
+
+0.27.0 (2026-12-26) - P5.6
+- BufferbloatService (grade + SQM targets), NatDiagnostics (double NAT/CGNAT), DnsBenchmarkService (+ DNS cache flush). Winsock reset omitted: not revertible. No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.26.0 (2026-12-26) - P5.5
+- PingAndPacketLossMonitor (MTR trace, IPv4/IPv6 race, reorder estimate, path MTU) and RouteHistoryService (local per-prefix history). No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.25.0 (2026-12-26) - P5.4
+- QosFirewallService (per-game DSCP 46 + NLA bypass, inbound allow rules); OperationType.FirewallRule with revert. No UI or watcher wiring.
+- Build: NOT compiled; not run on Windows
+
+0.24.0 (2026-12-26) - P5.3.2
+- OperationType.NetSetting with snapshot/restore; 4 TCP tweaks (CTCP, BBR2, ECN, timestamps); DeliveryThrottleService. No UI or watcher wiring.
+- Build: NOT compiled; not run on Windows
+
+0.23.0 (2026-12-26) - P5.3.1
+- NetworkStackService (NetBIOS, interface metrics, virtual adapter audit); 7 network tweaks in tweaks.json. netsh TCP globals deferred to P5.3.2.
+- Build: NOT compiled; not run on Windows
+
+0.22.0 (2026-12-26) - P5.2
+- WifiService: band/U-APSD/MIMO plan with snapshot and revert, wlanapi channel scanner, overlap/DFS/signal-drop findings. No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.21.0 (2026-12-26) - P5.1
+- NetworkOptimizerService: adapter scan, RSS placement, Realtek LSO/checksum toggles with snapshot and revert. CpuTopology.Cores() added. No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.20.1 (2026-12-26) - state fix
+- Removed the non-existent P4.13 from Next; Step 4 ends at P4.12. No code changes.
+
+0.20.0 (2026-12-26) - P4.12
+- BiosAuditService (read-only RAM, ReBAR, MUX, VBS/HVCI audit) and BiosPlaybook (tailored checklist, Markdown export). No UI wiring.
+- Build: NOT compiled; not run on Windows
+
+0.19.0 (2026-12-24) - P4.11
+- Driver-free sensor fallback (memory sensors now off in Safe Mode), ThrottleAuditService (throttle, charger drain, thermal drift), WheaSentinelService (WHEA 17-20/47, TDR 4101). No UI or App wiring.
+- Build: NOT compiled; not run on Windows
+
+0.18.0 (2026-12-24) - P4.10
+- NVIDIA driver stripper (keeps Optimus): signature check, dry-run plan, driver backup, restore point, silent install, rollback in --restore-all. INF is not edited. No UI wiring.
+- Build: stripper files compile on Linux (.NET 8, stubs), cases pass; full app NOT built or run on Windows
+
+0.17.0 (2026-12-24) - P4.9
+- VRR frame cap (FrameCap), per-game driver cap, Reflex/LLM guard, ReBAR whitelist, Ansel off; snapshot nvidia_games.json, restored by --restore-all. GameProfile.Reflex added. No UI wiring.
+- Build: NvApiService compiles on Linux against NvAPIWrapper upstream source; cap cases pass; full app NOT built or run on Windows
+
+0.16.0 (2026-12-24) - P4.8
+- Force P0 (restored by --restore-all), VfCurve, ConfirmKeep, GpuTuningService (two tunes), GpuHealthService. No UI or App wiring for tuning/health.
+- Build: four new files compile on Linux (.NET 8, stubs), cases pass; NvApiService edits and full app NOT compiled or run
+
+0.15.0 (2026-12-24) - P4.7
+- New UptimeAuditService, LaptopProfileService, MatchReadyService, SessionSummaryService; watcher takes an optional session recorder. No UI or App wiring for them.
+- Build: new services and watcher compile on Linux (.NET 8, stubs); ping, sensor and session cases pass; full app NOT built or run on Windows
+
+0.14.0 (2026-12-24) - P4.6
+- New OverlayTaxService.cs (CPU, RAM, GPU, VRAM per overlay) and IdleStateService.cs (Experimental, per-game opt-in kept in the system store), wired into the watcher.
+- Build: Watcher, idle-state and overlay services compile on Linux (.NET 8, stubbed WMI/NVAPI); cases pass; full app NOT built or run on Windows
+
+0.13.0 (2026-12-24) - P4.5
+- New GameLibraryService.cs (Steam, Epic, Riot, Battle.net, Ubisoft, EA, Xbox, custom folders); exclude list and folders saved in profiles.json.
+- Build: Library scan and profile store compile on Linux (.NET 8); 7/7 cases; launcher registry/manifest scans and full app NOT run on Windows
+
+0.12.0 (2026-12-24) - P4.4
+- Modified-list flush, pre-game working-set trim, timer readout, LockPagesService (user right snapshotted), GlobalTimerResolutionRequests tweak.
+- Build: RAM and lock-pages services compile on Linux (.NET 8, stubbed WMI); 4/4 cases; catalog parses (52); LSA/psapi/ntdll calls and full app NOT run on Windows
+
+0.11.0 (2026-12-24) - P4.3
+- New UsbDiagnosticsService.cs: read-only USB topology; receiver/USB 3, shared controller, hub and bus-power checks.
+- Build: USB service compiles on Linux (.NET 8); 4/4 analysis cases; cfgmgr32 and hub IOCTL calls and full app NOT run on Windows
+
+0.10.0 (2026-12-24) - P4.2
+- New PcieLinkService.cs (link width/generation, ASPM off on current plan) and PowerPlanNative.cs; power settings are now snapshotted and restorable. MSI scan lists NICs.
+- Build: Changed services compile on Linux (.NET 8, stubbed WMI/restore point); guard, PCIe status and policy cases pass; powrprof/cfgmgr32 calls and full app NOT run on Windows
+
+0.9.0 (2026-12-24) - P4.1
+- New DriverGuard.cs: operations naming WinRing0 or hidusbf are always refused. Ricochet detected; installed blocked drivers can be listed (no UI yet).
+- Build: Edited guard files + backup service compile on Linux (.NET 8), 4/4 guard cases; full app not rebuilt, real Windows build NOT run
+
+0.8.0 (2026-12-24) - P3.3 (Step 3 complete)
+- Watcher applies profiles, polls when WMI process events are refused, and restores on exit, crash and --restore-all.
+- Build: App + watcher compile on Linux against stand-in WPF/WMI/NVAPI types, watcher polling test passed; real Windows build NOT run
+
+0.7.0 (2026-12-24) - P3.2
+- New ProcessRuleService.cs and ProcessAccess.cs: lower-only rules, originals saved first, restore after crash. Not wired yet.
+- Build: process rules compile on Linux and pass their cases with a fake process layer; Windows calls and full WPF build NOT run
+
+0.6.0 (2026-12-24) - P3.1
+- New Models/GameProfile.cs and Services/ProfileStoreService.cs (validated, per-user profiles.json). Nothing applies them yet.
+- Build: profile store compiles and passes its cases on Linux; full WPF build NOT run
+
+0.5.0 (2026-12-24) - P2.4 (Step 2 complete)
+- Fields and text for 13 Privacy, Tasks, Services and NTFS tweaks; catalog load now requires them.
+- Build: model + services compile on Linux (stubbed restore-point/anti-cheat), catalog 51/51; full WPF build NOT run
+
+0.4.2 (2026-12-24) - P2.3
+- Fields and explanation text for 19 Gaming, Input, Power, Boot and Visual tweaks.
+- Build: catalog parses and 38/38 filled entries validate on Linux; full WPF build NOT run
+
+0.4.1 (2026-12-24) - P2.2
+- Domain, Evidence, RequiresAdmin and explanation text for 13 Network and 6 MMCSS tweaks.
+- Build: catalog parses and 19/19 filled entries validate on Linux; full WPF build NOT run
+
+0.4.0 (2026-12-24) - P2.1
+- TweakDefinition: Domain, Evidence, RequiresAdmin, ImprovesText, TradeOffText, IsFavorite; Experimental risk.
+- Load-time RequiresAdmin check; Experimental apply blocked; favorites saved per user.
+- Build: model + services compile on Linux (net8.0, stubbed restore-point/anti-cheat), model 8/8; full WPF build NOT run
+
+0.3.0 (2026-12-24) - P1.3
+- app.manifest is asInvoker; TweakEngineService gates apply/revert/state; restore point only when elevated.
+- Relaunch-as-Administrator helper; single-instance mutex handles an elevated holder.
+- Not gated yet: GPU, power, timer/RAM services.
+- Build: services incl. TweakEngine compile on Linux (net8.0, stubbed restore-point/anti-cheat), scope 7/7; App, NvApiService, full WPF build NOT run
+
+0.2.1 (2026-12-24) - Added 00_GUARDRAILS.md (2 approved traps). No code change; build not rerun.
+
+0.2.0 (2026-12-24) - P1.2
+- Split snapshot stores: %LocalAppData%\TrueFrame (HKCU) and %ProgramData%\TrueFrame (machine-wide).
+- User store is validated; links rejected; --restore-all reports skipped items.
+- New SnapshotPolicy.cs and RegistryLinkGuard.cs; vibrance.json moved to the user store.
+- Build: backup, policy, link guard, privilege compile on Linux (net8.0), policy 13/13; full WPF build (App, NvApiService) NOT run
+
+0.1.0 (2026-12-24) - P1.1
+- Added Services/PrivilegeService.cs: elevation + desktop-user match, capability gate (not yet enforced).
+- App.xaml.cs exposes Privileges; csproj Version 0.1.0 (first tracked version).
+- Added 00_STATE.md, 00_MANIFEST.json, CHANGELOG.txt.
+- Build: PrivilegeService.cs compiled alone on Linux (net8.0), gate 24/24; full WPF build NOT run
+

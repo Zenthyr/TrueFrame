@@ -1,0 +1,906 @@
+================================================================================
+MASTER TECHNICAL SPECIFICATION (v3.5 FINAL EDITION):
+TrueFrame — Zero-Bloat Windows 10/11 Gaming, Kernel, Network & Hardware Optimizer
+================================================================================
+Merges: Legacy v1–v3.4 + Final 5 QoL Gems + 4-Group / 12-Page Anti-Clutter Pro GUI
+Status: Complete, Frozen Scope, Conflict-Resolved Final Master Blueprint
+Scope: True Absolute Limit for Safe, Anti-Cheat-Compliant User-Mode Windows
+
+NOTE: The CORRECTIONS section at the end of this file overrides anything above it.
+================================================================================
+
+1. VISION, TARGETS & HARD CONSTRAINTS
+--------------------------------------------------------------------------------
+Build a 100% free, open-source, ultra-lightweight Windows 10/11 desktop utility
+written in C# (.NET 8) with WPF that maximizes FPS, eliminates input, audio,
+display, storage, and network latency, prevents packet loss, diagnoses hardware
+bottlenecks, and validates every optimization with real frame-time data.
+
+- Pure Optimization & Zero Bloat Policy:
+  * Zero background overlays, zero third-party game stat trackers, zero cloud
+    telemetry, zero ads, and zero bundled vulnerable unsigned ring-0 drivers.
+  * Uses 100% official Windows NT APIs (ntdll, powrprof, psapi, kernel32,
+    advapi32, winmm, user32, SetupAPI, WMI, ETW, DISM) and official vendor SDKs
+    (NvAPIWrapper, Intel IGCL, AMD ADL/Registry, LibreHardwareMonitor/PawnIO).
+
+- Memory & CPU Footprint Targets:
+  * Active WPF Dashboard Mode: ~15–25 MB RAM, <0.2% idle CPU.
+  * Headless System Tray Daemon (--tray): <8 MB RAM, 0.0% idle CPU (pure Win32
+    NOTIFYICONDATA message loop; WPF visual tree is not loaded until opened).
+
+- Global Anti-Cheat Compliance Guardrail ("Anti-Cheat Safe Mode"):
+  * Automatically detects Riot Vanguard (vgc/vgk), FACEIT Anti-Cheat, Easy
+    Anti-Cheat (EAC), BattlEye, and Ricochet.
+  * Strictly blocks modifying: Secure Boot, TPM 2.0, VBS / Memory Integrity
+    (HVCI) when Vanguard/FACEIT is detected, bcdedit test-signing / integrity
+    flags, Spectre/Meltdown global overrides, IFEO mitigations on anti-cheat
+    protected executables, or loading unsigned/test-signed kernel filter drivers
+    (e.g., hidusbf).
+  * Sensor Driver Safety Fallback: LibreHardwareMonitorLib's legacy WinRing0x64
+    driver (CVE-2020-14979) can trigger Windows Defender, HVCI, or anti-cheat
+    blocks. When strict Anti-Cheat Safe Mode is active, TrueFrame automatically
+    switches telemetry to safe APIs (NvAPI, PDH/WMI, Intel IGCL) or signed
+    PawnIO-based sensor backends without loading WinRing0.
+
+- Evidence & Anti-Placebo Policy:
+  * Every tweak carries a Risk Badge (Safe / Moderate / Advanced / Experimental),
+    Protocol/Domain Tag (CPU / GPU / Memory / Kernel / Display / Audio / Input /
+    Storage / UDP / TCP), NeedsReboot flag, and AntiCheatSafe boolean.
+  * Folklore/low-delta Windows tweaks are NEVER presented as guaranteed FPS
+    gains; they are tagged Experimental and gated behind PresentMon A/B Bisect
+    validation.
+
+- Dual-Privilege Execution (Administrator + Standard Non-Admin User Mode) [NEW v3.2]:
+  * Ship app.manifest as asInvoker so Standard Users (shared/school/work PCs)
+    can launch immediately with ZERO UAC prompt instead of being locked out.
+  * Runtime Elevation Check (WindowsBuiltInRole.Administrator):
+    - Standard User Mode: Unlocks all HKCU tweaks (mouse accel, keyboard, Game
+      DVR, Game Mode), %LocalAppData% shader-cache purge, NvAPI session Digital
+      Vibrance, WM_INPUT 8KHz polling/jitter tester, USB/2.4GHz RF diagnostics,
+      audio mismatch & Bluetooth HFP trap checks, Multi-Hop MTR / Ping /
+      Bufferbloat / Path-MTU / DNS bench / SEA cable radar, overlay tax meter,
+      game .ini/config editor, BIOS Playbook generator, .trueframe import/export,
+      and local Analytics. Admin-only controls show an "Admin Required" badge +
+      1-click "Relaunch as Administrator" button (zero crashes).
+    - Full Administrator Mode: Unlocks HKLM, services, bcdedit, MSI Mode/IRQ,
+      PCIe ASPM, SeLockMemoryPrivilege, NtSetSystemInformation, NIC registers,
+      RSS, DSCP 46 + NLA, Defender exclusions, Power Plans, WMI Restore Points,
+      DISM ISO Builder, and full PresentMon / ETW DPC tracing.
+
+2. TECH STACK, PACKAGES & ARCHITECTURE
+--------------------------------------------------------------------------------
+- Target Framework: net8.0-windows10.0.19041.0 (UseWPF = true, PlatformTarget = x64)
+- Elevation: app.manifest (<requestedExecutionLevel level="asInvoker" uiAccess="false" />)
+  with runtime Admin detection + 1-click UAC relaunch helper ("runas" verb).
+- UI & Architecture: WPF-UI (Fluent Design Dark Theme, NavigationView, custom
+  gauges/charts), CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection
+- Hardware Telemetry: LibreHardwareMonitorLib (with PawnIO / official API safe
+  fallback when Anti-Cheat Safe Mode is strict) — CPU/GPU temps, Junction/VRM
+  delta, TGP wattage, core/mem clocks, fan RPM, throttle flags (PROCHOT, Thermal,
+  Power, EDP Current), and charger wattage headroom.
+- GPU Driver Control:
+  * NVIDIA: NvAPIWrapper.Net (Core/Mem offsets, V/F curve editor, Force P0 state,
+    Auto Digital Vibrance, NvAPI_DRS profiles, Frame Rate Limiter V3, ReBAR
+    per-game whitelisting, PerfLimit telemetry, Reflex/LLM conflict guard).
+  * AMD / Intel Arc: Registry PowerPlay / EnableUlps / FlipQueueSize, Anti-Lag
+    & Chill state detection, and Intel IGCL telemetry / Endurance Gaming state.
+- Frame-Time, Bottleneck & DPC Benchmarking:
+  * PresentMon ETW integration (Avg FPS, 1% Lows, 0.1% Lows, Frame-Time σ,
+    Render/Simulation/Present Latency ms, PresentMode flip detection, CPU Busy
+    vs. GPU Busy bottleneck ratio).
+  * ETW DPC/ISR .sys driver culprit blamer.
+  * Optional CSV importer for external optical Click-to-Photon hardware
+    analyzers (NVIDIA Reflex Analyzer / LDAT-style measurements).
+- Windows Native APIs & P/Invoke:
+  * System.Management (WMI), Microsoft.Win32.Registry, Microsoft.Dism
+  * ntdll.dll: NtSetTimerResolution, NtSetSystemInformation
+  * psapi.dll: EmptyWorkingSet
+  * kernel32.dll: GetLogicalProcessorInformationEx, SetProcessAffinityMask,
+    SetPriorityClass, SetProcessInformation (Memory Priority & EcoQoS throttle)
+  * advapi32.dll: AdjustTokenPrivileges (SeLockMemoryPrivilege)
+  * powrprof.dll: PowerSetActiveScheme, PowerWriteACValueIndex, PowerWriteDCValueIndex
+  * winmm.dll, SetupAPI, user32.dll (WM_INPUT, ChangeDisplaySettingsEx, SystemParametersInfo)
+  * System.Diagnostics.Eventing.Reader: WHEA-Logger (GPU + CPU Core Event ID 19
+    + Memory/IMC) & Display TDR (Event ID 4101) real-time watchers.
+
+================================================================================
+3. COMPLETE MODULE-BY-MODULE FEATURE SPECIFICATION
+================================================================================
+
+--------------------------------------------------------------------------------
+MODULE 1: SAFETY, BACKUP, WATCHDOG, TELEMETRY & AUTO-CALIBRATION ENGINE
+--------------------------------------------------------------------------------
+1. 1-Click WMI System Restore Point (RestorePointService):
+   - Bypasses Windows' 24-hour SystemRestorePointCreationFrequency limit and
+     creates a verified WMI SystemRestore checkpoint before tweak batches.
+
+2. Granular JSON Snapshot & Rollback Engine (RegistryBackupService):
+   - Captures exact original state (Path/Hive, Name, Value, RegistryValueKind,
+     SerializedOriginalValue, ExistedBefore, ServiceStartMode, ScheduledTask
+     state, Defender Exclusion entries, and BCD/Netsh revert args) to
+     %AppData%\TrueFrame\Backups\snapshot.json BEFORE any modification.
+   - Individual "Revert to Default" button on every toggle + global "Restore All
+     Stock Defaults" button.
+
+3. BSOD / Unclean Shutdown OC Crash Watchdog (CrashWatchdogService):
+   - Writes %AppData%\TrueFrame\pending_oc.flag with timestamp before applying any
+     GPU Core/Memory/Voltage change.
+   - Clears flag only after 60 seconds of uninterrupted stability or explicit
+     user confirmation.
+   - On app startup (and optional lightweight Windows startup task), if
+     pending_oc.flag exists, immediately resets GPU Core/Memory offsets to 0 MHz,
+     logs the recovery event, and alerts the user.
+
+4. Automated Silicon Stability & WHEA Sentinel (StabilityTesterService):
+   - Steps GPU Memory Clock (+50 MHz increments) and V/F curve points while
+     running a lightweight DirectX 12 compute/shader stress load.
+   - Real-time EventLogWatcher for:
+     * Display Driver TDR resets (Event ID 4101).
+     * GPU PCIe WHEA errors.
+     * CPU Core / Cache / Uncore WHEA-Logger (Event ID 19) & Corrected Hardware
+       Errors to detect unstable Curve Optimizer, Intel undervolt, or XMP/EXPO
+       RAM timings BEFORE silent data corruption or BSODs.
+   - Automatically backs off GPU OC by 25 MHz immediately upon any error.
+
+5. Automated PresentMon A/B Tweak Bisector (AutoBisectService) [NEW v3.0]:
+   - Eliminates placebo tweaking by letting the user's actual hardware decide.
+   - Sequentially toggles one Advanced/Experimental tweak at a time, runs a
+     repeatable PresentMon capture (15s/30s/60s), records statistical delta
+     (Avg FPS, 1% Lows, 0.1% Lows, Render Latency ms, Frame-Time σ), keeps
+     verified wins above a configurable noise threshold, and automatically reverts
+     neutral or regressing tweaks.
+
+6. Windows Update "Breakage Guard":
+   - Tracks HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\BuildLabEx.
+   - Detects when cumulative Windows updates reset tweaks (GameDVR, Power Plan,
+     Telemetry, Fast Startup, HAGS, Timer flags, Defender exclusions) and offers
+     1-click drift re-application.
+
+7. CLI, Automation, Profiles & Localization:
+   - CLI flags:
+     * --restore-all        (Safe Mode / WinRE emergency full recovery)
+     * --tray               (Headless <8 MB Win32 tray daemon)
+     * --profile <name>     (Apply named profile headlessly)
+     * --purge-ram          (One-shot standby list purge)
+     * --benchmark <sec>    (Run headless PresentMon capture)
+     * --bisect             (Run automated A/B tweak bisector)
+     * --audit-json         (Export full hardware/OS/network audit report)
+     * --diff <file>        (Inspect diff against .trueframe profile)
+     * --verify-integrity   (Validate snapshot.json & active tweak drift)
+   - Export/Import redacted .trueframe JSON profiles (stripping machine names,
+     usernames, local paths, and public IPs) with visual diff preview.
+   - Externalized UI strings & tweak descriptions in Localization/en-US.json.
+
+--------------------------------------------------------------------------------
+MODULE 2: WINDOWS NT KERNEL, CPU SCHEDULER, TOPOLOGY, SECURITY & MEMORY ENGINE
+--------------------------------------------------------------------------------
+1. Hardware Timer & Tick Architecture (TimerAndStandbyRamService):
+   - P/Invokes NtSetTimerResolution(5000, true, out _) (0.500ms) inside a WMI
+     process watcher (Win32_ProcessStartTrace / Win32_ProcessStopTrace) so
+     0.500ms precision engages ONLY while a whitelisted game .exe is running,
+     restoring 15.6ms on exit.
+   - Sets GlobalTimerResolutionRequests = 1 so Windows 11 22H2/23H2/24H2+ honors
+     0.500ms requests in Borderless Windowed mode.
+   - BCD flags (audited, Experimental): useplatformtick yes, disabledynamictick
+     yes, tscsyncpolicy Enhanced, plus HPET audit (ensures useplatformclock is
+     NOT forced on).
+
+2. Kernel Executive, DPC/ISR & Scheduler Tuning:
+   - Win32PrioritySeparation selector: 0x28 (40 dec: Short, Fixed, High
+     foreground boost) vs. 0x26 (38 dec: Short, Variable, High boost).
+   - Experimental kernel flags (gated for A/B Bisect verification):
+     * DisablePagingExecutive = 1
+     * IoPageLockLimit scaled dynamically to RAM (16GB / 32GB / 64GB)
+     * DPC/ISR steering: DistributeTimers = 1, ThreadDpcEnable = 1,
+       InterruptSteeringDisabled = 0, DpcWatchdogProfileOffset tuning
+     * csrss.exe IFEO PerfOptions (CpuPriorityClass = 4 High, IoPriority = 3)
+   - DirectX Graphics Kernel (dxgkrnl.sys): EnablePreemption = 1,
+     PlatformSupportMiracast = 0.
+   - MPO & Windowed Presentation Audit [NEW v3.0]:
+     * Multi-Plane Overlay (OverlayTestMode = 5) toggle (tagged Experimental —
+       primarily for black-screen/stutter troubleshooting on dual-monitor setups).
+     * Optimizations for Windowed Games (DX10/11 Flip Model) toggle.
+     * HDCP overhead diagnostic toggle (for non-DRM competitive displays).
+
+3. CPU Power, C-States, EcoQoS & Heterogeneous Topology Pinning:
+   - Unlocks & activates Ultimate Performance scheme
+     (powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61).
+   - Core Parking Min/Max = 100% (0cc5b647-c1df-4637-891a-dec35c318583).
+   - Disables USB Selective Suspend & PCIe Link State Power Management (Off).
+   - Speed Shift / CPPC: PERFEPP = 0 (AC) / 80 (Battery), PERFAUTONOMOUS = 1
+     (1ms hardware P-state scaling), PERFBOOSTMODE = Aggressive (2) or Efficient
+     Aggressive (4) for thermal-constrained laptops.
+   - Dynamic C-State Toggle: Disables deep CPU C-States (IDLEDISABLE = 1) during
+     active gameplay to eliminate C3/C6 wake-up latency, restoring on exit.
+   - Windows 11 EcoQoS / Power Throttling Control [NEW v3.0]:
+     * Disables PROCESS_POWER_THROTTLING_EXECUTION_SPEED per active game via
+       SetProcessInformation (stops borderless/background engine threads from
+       silently getting downclocked) + optional PowerThrottlingOff = 1.
+   - Topology-Aware Affinity (GetLogicalProcessorInformationEx):
+     * Intel 12th–15th Gen Hybrid: HETEROPOLICY / SCHEDPOLICY keeps game threads
+       on P-Cores and pushes background apps to E-Cores.
+     * AMD Dual-CCD Ryzen X3D (7900X3D/7950X3D/9900X3D/9950X3D): Detects the 3D
+       V-Cache CCD (L3 >= 64MB), pins game .exe to V-Cache cores, moves Discord,
+       OBS, and browsers to the frequency CCD.
+     * Core 0 Avoidance & Per-Game Physical-Cores-Only (SMT/HT Off) bitmask.
+
+4. Memory Management & Security Mitigation Overrides:
+   - Separate NtSetSystemInformation controls:
+     * Standby List Auto-Purger (MemoryPurgeStandbyList = 4) when free physical
+       RAM drops below threshold (default 2048 MB; pre-launch/between-rounds
+       recommended to avoid mid-fight paging stalls).
+     * Optional Modified Page List Flush & Pre-Launch Background Working Set
+       Trimmer (EmptyWorkingSet via psapi.dll).
+   - Grants SeLockMemoryPrivilege to enable 2MB Large Pages for supported engines.
+   - Windows Memory Compression toggle (Disable-MMAgent -mc / Enable-MMAgent -mc)
+     with warning for 16GB RAM systems running heavy multitasking.
+   - Smart Windows Defender Game-Folder Exclusion [NEW v3.0]:
+     * Opt-in, reversible Add-MpPreference -ExclusionPath for user-selected game
+       and shader-cache directories — eliminates real-time scan stutter without
+       disabling Defender globally.
+   - Per-Game IFEO MitigationOptions (CFG / Mandatory ASLR / SEHOP) + optional
+     Spectre/Meltdown override (STRICTLY gated by Anti-Cheat Safe Mode).
+   - Virtualization Overhead Audit [NEW v3.0]:
+     * Detects VBS, HVCI, Hyper-V, WSL2, Virtual Machine Platform, and Smart App
+       Control; reports FPS overhead estimates (read-only when Vanguard/FACEIT
+       requires them).
+
+5. MMCSS, Bloat Quarantine, Process Rules & Console Gaming Mode (GameWatcherService):
+   - MMCSS Tasks\Games: GPU Priority = 8, Priority = 6, Scheduling Category =
+     High, SFIO Priority = High, SystemResponsiveness = 0 (or 10).
+   - Game Bar / DVR & HAGS: AppCaptureEnabled = 0, GameDVR_Enabled = 0,
+     HwSchMode = 2 (HAGS On), AllowAutoGameMode = 1.
+   - Bloat & Trace Quarantine: Safely disables DiagTrack, dmwappushservice,
+     WerSvc, SysMain (optional), Hibernation (powercfg -h off), telemetry
+     scheduled tasks (Application Experience, CEIP), WMI AutoLogger sessions
+     (DiagLog, ReadyBoot, WdiContextLog), and flags duplicate GameInputSvc
+     stutter issues — without breaking Windows Update or Microsoft Store.
+   - Dynamic Background Process Quarantine & Overlay Tax Meter [NEW v3.0 / v3.1]:
+     * User-editable rules clamping Discord, OBS, browsers, launchers (Steam/
+       Epic/Battle.net), and RGB suites (iCUE/ArmouryCrate/RazerSynapse) to
+       E-Cores / non-V-Cache CCD, BelowNormal priority, Low I/O, and
+       MEMORY_PRIORITY_VERY_LOW during gameplay.
+     * Electron/CEF & Overlay Tax Meter [NEW v3.1]: Quantifies live VRAM, GPU %,
+       and CPU frame-time tax of Discord HW Accel, Steam Web Helper, Spotify,
+       Wallpaper Engine, Overwolf, and NVIDIA/Xbox overlays while gaming.
+   - Console Gaming Mode: Suspends explorer.exe, SearchHost.exe,
+     StartMenuExperienceHost.exe, WidgetService.exe, OneDrive.exe, and pauses
+     wuauserv/UsoSvc/WSearch during fullscreen games; cleanly restores on exit.
+   - Kernel Uptime & Modern Standby (S0ix) Audit [NEW v3.1]: Flags dirty kernel
+     uptime (>7 days without a true reboot due to Fast Startup) and background
+     S0ix wake timers leaking heat/power on laptops.
+   - Session Focus Assist / DND, disables Sticky/FilterKeys hotkeys, optional
+     WinKey lock (Scancode Map), and per-game automation profiles (profiles.json).
+
+--------------------------------------------------------------------------------
+MODULE 3: HARDWARE INTERRUPTS, GPU, PCIe BUS, LAPTOP & BIOS PLAYBOOK
+--------------------------------------------------------------------------------
+1. MSI Mode, IRQ P-Core Pinning & PCIe ASPM (MsiModeAndIrqService):
+   - Scans HKLM\SYSTEM\CurrentControlSet\Enum\PCI\...\Device Parameters\
+     Interrupt Management\MessageSignaledInterruptProperties for GPU, NVMe
+     Controllers, USB 3.0 xHCI Controllers, and NICs.
+   - Enables MSISupported = 1 and configures DevicePolicy = 4
+     (SpecifiedProcessors) + AssignmentSetOverride bitmasks to pin GPU, USB, and
+     NIC interrupts onto separate P-Cores away from Core 0.
+   - Locks PCIe Active State Power Management (ASPM) to Off (L0 active state) on
+     root ports, GPU, and NVMe controllers to eliminate L0s/L1 wake latency.
+   - PCIe Link Speed & Width Integrity Check [NEW v3.1]: Verifies negotiated vs.
+     maximum PCIe width/generation (e.g., flags GPU/NVMe silently downgraded
+     from x16 Gen4 to x8/x4/Gen2 due to lane-sharing, risers, or slot issues).
+
+2. NVIDIA, AMD & Intel GPU Deep Tuning (NvApiService):
+   - Core Clock Offset (+0 to +250 MHz), Memory Clock Offset (+0 to +1200 MHz),
+     and Power/Thermal targets (where unlocked).
+   - Interactive Voltage/Frequency (V/F) Curve Editor (e.g., lock 1900 MHz @
+     900mV flattened right) with dual profiles: Max Clocks vs. Hot-Weather
+     Thermal-Lock.
+   - Disables CUDA Force P2 State (0x50166C5E = 0) so VRAM remains locked at full
+     P0 clocks with Discord/OBS/compute active.
+   - NvAPI_DRS Enforcement & Conflict Guard:
+     * Shader Cache Size = Unlimited (with OS-drive free-space guard + custom
+       fast-NVMe path option).
+     * Power Management = Prefer Maximum Performance, Texture Filtering = High
+       Performance, Max Pre-Rendered Frames = 1, Threaded Optimization,
+       Preferred Refresh Rate = Highest Available.
+     * Reflex vs. Low Latency Mode Conflict Guard [NEW v3.0]: Automatically sets
+       driver LLM = Off when game integrates native NVIDIA Reflex.
+     * Per-Game Resizable BAR (rBAR Feature / Options / Size Limit) whitelisting
+       + NvCamera Ansel toggle.
+   - Smart VRR Frame-Cap Calculator: Computes exact G-Sync/FreeSync sweet spot
+     (Hz - (Hz² / 3600)) and writes directly to NVIDIA Frame Rate Limiter V3.
+   - PerfLimit & Hotspot Health [NEW v3.0]: Reads NVAPI PerfLimit reasons and
+     tracks GPU Core-to-Hotspot/Junction delta to flag thermal paste pump-out.
+   - Clean NVIDIA Driver Stripper: Extracts official NVIDIA installer, strips
+     telemetry/NvContainer/Optimus/Ansel bloat from setup.cfg, enables MSI mode
+     in the INF, and silent-installs.
+   - AMD & Intel Parity: Disables AMD ULPS (EnableUlps = 0), sets FlipQueueSize
+     = 1, audits Anti-Lag/Chill/Enhanced Sync; reads Intel Arc IGCL telemetry
+     and Endurance Gaming state.
+
+3. Smart Laptop Auto-Profile, Power-Brick Audit & BIOS Playbook (Acer Nitro 5 / Gaming Laptops):
+   - Listens to SystemEvents.PowerModeChanged:
+     * AC Plugged In: Max refresh rate (144Hz/165Hz/240Hz+), applies OC/undervolt
+       profile, Ultimate Performance, Speed Shift EPP = 0, optional temporary
+       CmBatt ACPI battery-polling pause to eliminate acpi.sys DPC spikes.
+     * Battery Unplugged: Drops to 60Hz, resets GPU OC to 0 MHz, re-enables
+       C-States & CmBatt, Power Saver, Speed Shift EPP = 80.
+   - Charger Wattage & Hybrid Drain Guard [NEW v3.0]: Detects battery drain
+     while plugged in under load (TGP + CPU PL1/PL2 exceeding brick rating).
+   - Silicon Throttle & Thermal Drift Guard: Monitors PROCHOT, Thermal, Power,
+     and EDP Current flags + baseline load temperatures over time (dust/paste
+     maintenance alerts).
+   - Guided Machine-Specific UEFI/BIOS & RAM Sub-Timing Playbook [NEW v3.0]:
+     * Read-only SMBIOS/WMI audit: Dual-Channel RAM (1 of 2 vs. 2 of 2 slots),
+       XMP/EXPO vs. JEDEC speed, MUX Switch / Optimus state, Above 4G Decoding /
+       ReBAR status, VBS/HVCI state.
+     * Exports a tailored manual BIOS checklist covering FCLK/UCLK 1:1,
+       DDR4/DDR5 tREFI/tRFC/tFAW/tRRDS/tRRDL conservative vs. tight targets,
+       AMD PBO + per-core Curve Optimizer workflow, Intel AC/DC Loadline & TVB,
+       C-States, and Spread Spectrum (zero unsigned ring-0 writes).
+   - Optional External Tool Detector (Zero Bundling): Detects already-installed
+     official vendor tools (Ryzen Master, Intel XTU, MSI Afterburner, CRU) for
+     convenient one-click launching without bundling third-party drivers.
+   - Optional Custom Windows ISO Builder (Microsoft.Dism + autounattend.xml +
+     pnputil /export-driver).
+
+--------------------------------------------------------------------------------
+MODULE 4: FULL-STACK NETWORK, PACKET LOSS, MTR, MTU & ROUTER ADVISOR
+--------------------------------------------------------------------------------
+1. NIC Hardware Register, RSS & Wi-Fi 6/6E Tuning (NetworkOptimizerService):
+   - Enumerates adapters under HKLM\SYSTEM\CurrentControlSet\Control\Class\
+     {4d36e972-e325-11ce-bfc1-08002be10318}.
+   - Maximizes ReceiveDescriptors and TransmitDescriptors to curb burst drops.
+   - Disables Energy-Efficient Ethernet (*EEE), Green Ethernet, Power Saving
+     Mode (PnPCapabilities = 24), Flow Control (*FlowControl = 0), ARP/NS
+     Offload; sets Interrupt Moderation (Off/Minimal); optional LSO v2 /
+     Checksum Offload toggle for Realtek RTL8111/RTL8125 NICs.
+   - Receive Side Scaling (RSS) Queue Affinity [NEW v3.0]: Tunes
+     MaxRssProcessors, BaseProcessorNumber, and RssBaseProcGroup to keep NIC
+     packet processing off Core 0 and game main threads.
+   - Laptop Wi-Fi Stability & Channel Telemetry:
+     * Locks RoamingAggressiveness = 1 (Lowest), PreferredBand = 5GHz/6GHz
+       (802.11ax), UAPSD disabled, MIMO Power Save disabled (No SMPS).
+     * Nearby SSID channel scanner (netsh wlan show networks mode=bssid) flagging
+       overlapping channels, DFS drops, and PHY Rx/Tx Mbps + dBm drops alongside
+       jitter spikes [NEW v3.0].
+
+2. Windows TCP/IP, AFD.sys, Protocol Classifier & QoS Engine:
+   - Explicit Protocol Honesty Labels:
+     * UDP-Effective (all modern competitive shooters): NIC descriptors, EEE,
+       Interrupt Moderation, RSS, Wi-Fi stability, AFD.sys fast-path, DSCP 46,
+       MTU, router SQM.
+     * TCP-Only (launchers/downloads/MMOs): TcpAckFrequency = 1, TCPNoDelay = 1,
+       TcpDelAckTicks = 0, netsh congestionprovider=ctcp (or bbr2),
+       ecncapability=disabled, timestamps=disabled.
+   - Stack & Socket Tuning: NetworkThrottlingIndex = 0xFFFFFFFF, MaxUserPort =
+     65534, TcpTimedWaitDelay = 30, NonBestEffortLimit = 0; AFD.sys fast-path
+     (FastSendDatagramThreshold = 1500, FastCopyReceiveThreshold = 1500,
+     DoNotHoldNicBuffers = 1, scaled UDP buffers).
+   - DSCP 46 QoS & Non-Domain Fix [NEW v3.0]: Uses New-NetQosPolicy for active
+     game .exe UDP/TCP traffic AND checks DoNotUseNLA/Group Policy so DSCP
+     marking actually persists on standard Home/Pro Public/Private networks!
+   - Temporarily throttles Windows Delivery Optimization (BITS / DoSvc) in-game
+     + optional Auto-Firewall UDP/TCP allow rules.
+
+3. Multi-Hop MTR, Path-MTU, Bufferbloat, SQM & SEA Cable Radar (PingAndPacketLossMonitor):
+   - Full Multi-Hop Continuous MTR Traceroute [NEW v3.0]: Tracks Min/Avg/Max,
+     Jitter, and Packet Loss % for every hop between PC and regional game hubs
+     (Singapore, Hong Kong, Tokyo, Frankfurt, US-East) — pinpoints the exact
+     congested Wi-Fi, gateway, ISP, or international peering hop.
+   - Path-MTU & PPPoE Fragmentation Auditor [NEW v3.0]: Runs binary DF-bit
+     (Don't Fragment) probes (1500 → 1492 → 1480 → 1472) to catch silent packet
+     fragmentation on PPPoE/VLAN/VPN links and recommend exact optimal MTU.
+   - SEA Submarine Cable & Local Route History DB (JSON/SQLite) [NEW v3.0]:
+     * Logs (PublicPrefix, Region, TimeOfDay, AvgPing, Loss%) across sessions to
+       detect submarine cable congestion (AAG/APG/IA/ADC) and objectively tell
+       users which ISP PPPoE IP block yields the cleanest route.
+   - Bufferbloat Grade Tester (A+ to F) + Router SQM Advisor [NEW v3.0]:
+     * Translates idle-vs-loaded latency and measured line speed into exact
+       OpenWrt / router SQM (CAKE / fq_codel) ingress/egress targets (90–95% of
+       measured line rate) + Double-NAT & CGNAT detector.
+   - IPv4 vs. IPv6 Path Racing, Reordering & Virtual NIC Hygiene [NEW v3.1]:
+     * Benchmarks IPv4 vs. IPv6 latency to regional game hubs & detects packet
+       reordering bursts alongside average jitter.
+     * Disables unused NetBIOS over TCP/IP and LLMNR broadcast overhead; audits
+       Hyper-V/VPN/virtual adapters and locks Interface Metrics so Ethernet or
+       preferred routes always beat Wi-Fi/virtual interfaces.
+   - 1-Click DNS Benchmarker (1.1.1.1, 8.8.8.8, 9.9.9.9, ISP DNS) + Winsock/DNS
+     cache resetter.
+
+--------------------------------------------------------------------------------
+MODULE 5: DISPLAY, AUDIO, PERIPHERALS, STORAGE & BENCHMARKING ENGINE
+--------------------------------------------------------------------------------
+1. Display Scanout, Timing, Flip-Model & Clarity:
+   - Auto Digital Vibrance via NvAPI (e.g., 75–80% in-game, 50% desktop).
+   - Forces exact integer refresh rates (240.000/165.000/144.000Hz) over NTSC
+     fractional modes (239.76/143.98Hz) via ChangeDisplaySettingsEx.
+   - Disables Windows DRR, Auto-HDR overhead, and ACM SDR washout; locks custom
+     ICC Gamma Ramps.
+   - Multi-Monitor & Motion-Clarity Audit [NEW v3.0]:
+     * Detects mixed-refresh-rate secondary monitor video playback stutter
+       (e.g., 60Hz video on Monitor 2 while gaming on 165Hz/240Hz Monitor 1).
+     * Reports QFT (Quick Frame Transport), HDR/SDR paper-white mismatch,
+       ULMB/BFI/DyAc awareness, and read-only CRU/EDID blanking advice.
+   - Smart FSO PE-Import Inspector + Flip Verification:
+     * Scans d3d9/d3d11/d3d12/vulkan-1 imports to apply
+       DISABLEDXMAXIMIZEDWINDOWEDMODE + HIGHDPIAWARE only on legacy DX9/DX11
+       titles while preserving Independent Flip on DX12/Vulkan.
+     * Confirms actual runtime PresentMode (Composed Flip vs. Independent Flip
+       vs. Hardware: Legacy Flip) directly from PresentMon.
+
+2. Competitive Audio Pipeline, Mismatch Audit & Footstep Clarity (AudioAndInputService):
+   - Unlocks Windows Loudness Equalization + optional APO-free footstep EQ.
+   - Locks Playback and Recording devices simultaneously to 24-bit, 48000 Hz
+     Exclusive Mode to eliminate continuous audiodg.exe resampling.
+   - 1-click APO (SysFX) bypass (strips Realtek/Nahimic/DTS post-processing),
+     ConservationIdleTime = 0, UserDuckingPreference = 3, unused HDMI/virtual
+     endpoint disable, and audiodg.exe High priority pinned off Core 0.
+   - Sample-Rate Mismatch, Spatial & Bluetooth HFP Trap Audit [NEW v3.0 / v3.1]:
+     * Checks every active endpoint + Communications device against Discord/OBS/
+       VoiceMeeter for resampling mismatches, audits Windows Sonic/Dolby Atmos
+       state, and tracks audiodg.exe glitch/CPU spikes.
+     * Bluetooth Headset HFP Trap Detector [NEW v3.1]: Warns when opening
+       Discord/in-game mic silently drops Bluetooth headsets from stereo A2DP
+       down to 16kHz mono Hands-Free AG Audio.
+
+3. Peripheral Input, Polling Jitter & USB xHCI Topology Suite:
+   - Exact 1:1 linear SmoothMouseXCurve/YCurve, MouseSpeed = 0,
+     MouseThreshold1/2 = 0, KeyboardDelay = 0, KeyboardSpeed = 31,
+     MouseDataQueueSize / KeyboardDataQueueSize = 32–50.
+   - Per-device USB Selective Suspend disable (EnhancedPowerManagementEnabled
+     = 0, AllowIdleIrpInD3 = 0) on mouse, keyboard, and DAC HID endpoints.
+   - WM_INPUT Raw Mouse Polling Rate (125Hz–8000Hz) & Stability Analyzer:
+     * Live Hz readout, inter-report delta-t percentiles (p50 / p95 / p99 /
+       max ms), jitter variance, and micro-drop / packet-skip % [NEW v3.0].
+   - USB xHCI Host Controller Device-Tree Map & Bandwidth Checker (warns if an
+     8KHz mouse or USB DAC shares a root hub with a webcam/capture card) +
+     USB hub power-budget audit.
+   - 2.4GHz Wireless RF Interference & Polling Saturation Checks [NEW v3.1]:
+     * Flags 2.4GHz wireless mouse dongles plugged directly next to USB 3.x
+       ports/drives (RF noise packet drops on high-polling wireless mice).
+     * DPI × Polling-Rate Saturation Check: Advises whether configured DPI and
+       hand speed cleanly saturate 4KHz/8KHz polling without wasting IRQ cycles.
+   - Gamepad/Controller Deadzone, Drift & Polling Tester [NEW v3.0].
+   - USB 1000Hz Controller Polling Configurator (STRICTLY GATED): Flagged as
+     requiring external filter driver (e.g., hidusbf) on non-native controllers
+     and DISABLED under Anti-Cheat Safe Mode / unsigned driver policy.
+
+4. Storage, DirectStorage, SSD Health & Game-Engine Presets:
+   - 1-click Shader Cache Purger (NVIDIA DXCache/GLCache, AMD DxCache, DirectX
+     Cache, Windows Temp) + auto-purge prompt on GPU driver version change +
+     NVMe free-space guard for Unlimited Shader Cache.
+   - Fixed-size NVMe Pagefile calculator (InitialSize = MaximumSize).
+   - NTFS Filesystem Suite: disable8dot3 = 1, disablelastaccess = 1,
+     disablecompression = 1, memoryusage = 2, MaximumTunnelEntries = 0,
+     IRPStackSize = 32 (marked Experimental where applicable).
+   - DirectStorage / BypassIO auditor, NVMe queue-depth check, NVMe power-state
+     lock (NOPPME = 1, Primary NVMe Idle Timeout = 0), TRIM health check
+     (defrag /L), write-cache flushing audit, SSD thermal/TBW health monitor,
+     and Junction/Symlink game/cache mover [EXPANDED v3.0].
+   - Reversible Engine-Specific Config, PSO Cache & Drive Auditor [EXPANDED v3.1]:
+     * Unreal Engine Engine.ini (r.CreateShadersOnLoad=1,
+       s.AsyncLoadingThreadEnabled=1, MotionBlur=0).
+     * Competitive engine configs (Source 2 autoexec/launch options, Apex
+       videoconfig.txt hints, DX12/Vulkan warmup & PSO cache backup/restore).
+     * Install-drive checker (flags competitive games placed on HDD/USB/slow
+       secondary drives).
+
+5. PresentMon Bottleneck Classifier, Spike Correlator, Driver Tracker & DPC Blamer (PresentMonBenchmarkService):
+   - 15s/30s/60s PresentMon ETW capture saving Before vs. After reports (Avg FPS,
+     1% Lows, 0.1% Lows, Simulation/Render/Present Latency ms, Frame-Time σ)
+     with automated regression rollback warnings.
+   - Automated CPU-Bound vs. GPU-Bound Classifier [NEW v3.0]: Uses CPU Busy vs.
+     GPU Busy ratio to tell users whether to pursue CPU/RAM/OS tweaks or GPU/
+     resolution/V-F tweaks — preventing wasted effort on the wrong bottleneck.
+   - Frame-Spike Root-Cause Correlator [NEW v3.1]: Cross-matches every
+     PresentMon frametime spike (>2× median) against timestamp-aligned ETW
+     events (MsMpEng, nvlddmkm, dwm, disk I/O bursts, process spawns) to name
+     the exact cause of each micro-stutter.
+   - GPU Driver Version Regression Tracker [NEW v3.1]: Links saved PresentMon
+     baselines to exact NVIDIA/AMD/Intel driver versions so silent 1%-low
+     regressions after driver updates are caught immediately.
+   - Real-time ETW DPC/ISR Latency Analyzer identifying offending .sys drivers
+     (nvlddmkm.sys, ndis.sys, HDAudBus.sys, acpi.sys).
+   - External Optical Click-to-Photon CSV Importer [NEW v3.0]: Clearly separates
+     software render/present latency from full physical input-to-photon latency.
+
+================================================================================
+4. UI & UX ARCHITECTURE (WPF-UI FLUENT DARK + HEADLESS TRAY)
+================================================================================
+- Onboarding Wizard: 4-question quick setup (Laptop vs. Desktop, Admin vs.
+  Standard User Mode detected, Anti-Cheat Safe Mode On/Off, Primary Game Genre)
+  + Simple Mode vs. Pro Engineer Mode toggle.
+- Persistent Top QoL Action Bar & Command Palette (Ctrl+K) [NEW v3.2]:
+  * "Apply All Safe" (1-click safe batch with diff preview + auto snapshot)
+  * "Apply All Recommended" (hardware-tailored preset, respects Admin/AC state)
+  * "Run Full Health Check" (transparent 0–100 score built from real audits)
+  * "Verify Active Tweaks" (drift & breakage check)
+  * "Restore All Stock" (1-click full rollback)
+  * "Relaunch as Admin" button (shown only in Standard User Mode)
+- Dual Interface Modes [NEW v3.2]:
+  * Simple Mode: Minimal 3-button launchpad + transparent Health Score + live
+    mini temps/ping/FPS strip + "Boost Now" switch.
+  * Pro Engineer Mode: Full 7-tab command center, raw registry paths/values,
+    hex affinity bitmasks, V/F curve editor, live MTR/ETW tables, diff viewer.
+- Local Analytics Hub (100% Offline JSON/SQLite, Zero Cloud) [NEW v3.2]:
+  * Before/After FPS & 1% Low gain charts, Auto-Bisect win/loss log, thermal &
+    hotspot drift timeline, ISP PPPoE prefix ping/loss history, redacted
+    "Copy Support Report" (Discord/Reddit Markdown, strips usernames/serials/
+    public IPs), and session summary exporter (HTML / JSON / CSV).
+- Daily-Driver QoL, Automation & Accessibility Suite (Complete 40-Item Spec) [NEW v3.3 / v3.4]:
+  [A. Onboarding, Discovery & Education]
+  * 4-question guided wizard (skip button for veterans) + 30s optional spotlight
+    tour ("Reset Tour" in settings).
+  * Hardware-aware smart preset suggestions (e.g., Laptop + Wi-Fi + 16GB +
+    Vanguard -> Balanced Competitive Safe).
+  * In-app Glossary / plain-English "?" explainer (MSI Mode, HPET, DSCP 46,
+    Bufferbloat, tREFI, Independent Flip, etc.).
+  * "Why Is This Locked?" clickable pill on every disabled toggle (Standard User,
+    Vanguard/FACEIT, non-NVIDIA GPU, battery mode, unsupported Windows build) with
+    a 1-click fix button when applicable.
+
+  [B. One-Click Actions, Keyboard-First & Desktop Utility]
+  * Persistent Top Action Bar: Apply All Safe, Apply All Recommended, Health
+    Check, Verify Active, Restore All Stock, Relaunch as Admin.
+  * Fuzzy Ctrl+K Command Palette + full hotkeys (Ctrl+Z Undo, Ctrl+Y Redo,
+    Ctrl+F Search, Ctrl+1..7 Tabs, Ctrl+Shift+B Boost Now, Ctrl+Shift+P Purge
+    RAM, Ctrl+Shift+F12 Panic Reset, F5 Re-Audit, Esc Close Modal).
+  * Drag-and-Drop everywhere: drop .exe (create profile/FSO/Defender check),
+    .trueframe (diff preview), PresentMon .csv (analyze/compare), Windows .iso
+    (ISO Builder tab).
+  * Opt-in Desktop-Only Mini Companion Strip (never injects into games, zero
+    overlay violation) + rich hover taskbar tray tooltip.
+
+  [C. Safety, Undo & Change Management]
+  * Dry-Run Diff Preview modal before batch apply (exact Registry/Service/BCD/
+    Netsh/Defender/.ini deltas, RiskTier, NeedsReboot, AC status).
+  * Full Undo/Redo History Timeline (Ctrl+Z / Ctrl+Y) with timestamps, human
+    labels, "Revert Only This Batch", and "Revert Single Key".
+  * Named Restore Bookmarks (e.g., "Before GPU Driver", "Ranked Stable").
+  * Safe-Mode Recovery Sheet generator (exports TrueFrame_Recovery.txt with
+    exact --restore-all WinRE/Safe Mode commands to Desktop).
+  * Smart Reboot Queue (batches reboot tweaks into 1 prompt: Now / Later /
+    After Game) + Panic Reset Hotkey (Ctrl+Shift+F12) + crash-recovery restore
+    for explorer.exe, WinKey, Vibrance, resolution, and C-States.
+  * 15s/60s Confirm-Keep revert timer on risky Display/Resolution/GPU OC edits.
+
+  [D. Zero-Touch Game Session Automation]
+  * Auto Game Library Scanner (Steam, Epic, Riot, Battle.net, Xbox, Ubisoft,
+    EA App) + custom folder watcher + smart process exclude list (launchers,
+    installers, AC updaters, video editors).
+  * Live Active Boost Strip ("Valorant active — 6 tweaks applied; auto-reverts
+    on exit" + elapsed timer + 1-click Pause Boost).
+  * Auto-Pause heavy audits/bufferbloat tests while a game is running.
+  * Laptop Context Profiles: Quiet/Study (Battery), Balanced Everyday,
+    Competitive Ranked (AC), Hot-Weather Thermal Lock, Streamer Mode (protects
+    OBS encoding cores/VRAM).
+  * Startup options: Start minimized to <8MB --tray, delayed start (+30s), or
+    manual launch only.
+  * Pre-Game "1-Click Match Ready" 3-second checklist (AC, ping/loss, temps,
+    pending Windows Update, BT HFP trap, drive free space).
+  * Opt-in quiet Post-Game Session Summary toast (avg/max temp, throttle events,
+    packet loss spikes, worst frametime spike — zero in-game popups).
+  * Hard-crash Audio/Display Restore Guard + auto GPU-driver-change detector.
+
+  [E. Search, Filtering, Organization & Power-User Tools]
+  * Instant fuzzy search + multi-select filter chips (Standard User, Admin,
+    Safe, Moderate, Advanced, Experimental, UDP, TCP, Modified, Needs Reboot,
+    AC-Safe, Starred/Favorites, Has Drift, Recommended For My PC).
+  * Custom Tweak Collections/Playlists + per-tweak / per-benchmark user notes.
+  * 1-click Copy Path / Value / Command buttons + Open in Regedit / Folder /
+    Event Viewer shortcuts.
+  * Side-by-side comparison view (.trueframe profiles, PresentMon CSVs, GPU
+    driver baselines with green/red delta arrows).
+  * Custom Alert Thresholds (temp, hotspot delta, RAM purge MB, ping/loss,
+    uptime days, disk free GB).
+  * Live metric sparklines with Pause/Freeze graph, exact timestamp hover, and
+    CSV chart export.
+
+  [F. Sharing, Portability, Updates & Accessibility]
+  * Redacted "Copy Support Report" (Discord/Reddit Markdown, strips usernames,
+    serials, public IPs) + single-file offline HTML report export.
+  * Checksummed .trueframe export + strict schema validator on import.
+  * Full Portable Mode (--portable, adjacent TrueFrameData\ folder) + built-in
+    Clean Uninstall ("Restore All Windows Defaults First", keep/wipe data).
+  * Manual Opt-In Update Check (zero background phone-home, GitHub Releases,
+    changelog diff + SHA-256 verification).
+  * Window state persistence (size/position/monitor/last tab/sidebar),
+    Compact/Comfortable density, 90%–150% font scaling, reduced-motion mode,
+    colorblind-safe icons/labels (never color-only), Dark / Light / OLED Pure
+    Black theme + custom accent, live language switch (en-US.json + vi-VN.json),
+    and rotating local-only Diagnostic Log Viewer (max 5MB, auto-redacted).
+
+  [G. Final 5 QoL Gems — Scope Frozen] [NEW v3.5]
+  * Tweak Conflict Detector: Instantly warns if enabled settings fight each
+    other (e.g., Driver Ultra Low Latency + Native Reflex, Memory Compression
+    off on 16GB with OBS/browser open, Game Mode off + Console Mode).
+  * Stock-Windows Drift Scanner: Compares PC state directly against Microsoft
+    stock defaults to catch broken tweaks left by older debloaters/scripts.
+  * Display Layout Quick-Profiles: Save/restore multi-monitor arrangement,
+    primary display, and DPI scaling when docking/undocking a laptop.
+  * Match-Only Alert Silence: Temporarily mutes toast/notification sounds
+    during active fullscreen games (paired with Focus Assist / DND).
+  * Optional Progressive Unlock Toggle: Keeps Experimental/Advanced tweaks
+    hidden until the user completes one PresentMon baseline capture.
+
+- Spacious Anti-Clutter Design System & Layout Rules [NEW v3.5]:
+  * Aesthetic: Calm, technical Linear / Windows 11 Settings / Raycast style
+    (zero RGB-gamer clutter). Window: 1220×760 default (1040×680 comfortable min).
+  * Palette: Canvas #0E1116 | Panel #151A22 | Card #1B222D | Modal #222B38 |
+    Border #2A3444 | OLED option (#000000 / #0A0D12 / #11161E) | Ice Cyan
+    accent #38BDF8 | Colorblind-safe status (Icon + Text + Color): Safe ✓
+    #22C55E, Moderate ▲ #F59E0B, Advanced ■ #F97316, Critical ✕ #EF4444, Locked
+    🔒 #94A3B8.
+  * Typography & Spacing: Segoe UI Variable (UI) + Cascadia Mono (temps, Hz,
+    ping, registry paths, hex masks); 8px grid, 24px page padding, 16px card
+    gaps, 18px inner card padding, 10px radius, 1px hairline borders.
+  * Hard Anti-Clutter Caps:
+    - Max 4 small KPI cards OR 2 balanced columns visible above the fold.
+    - Clean page header: 1 title + 1 subtitle + 1 primary button (no crowded
+      6-button toolbar repeated on every page).
+    - One line per toggle row (Title + 1 short plain-English subtitle + Risk
+      dot + Switch). NO inline registry paths, NO badge spam on main rows.
+    - Right-hand Slide-Over Inspector Drawer (340px, closed by default): opens
+      on row click for raw key/path, Improves/Trade-off, "Why Locked?", Copy
+      Command, User Note, Add to Bisect, and individual Revert.
+    - Active Boost context strip (36px emerald pill) appears ONLY while a game
+      is running; disappears completely on desktop.
+    - Infrequent heavy tools (BIOS Playbook, Driver Stripper, ISO Builder,
+      Watchdog/WHEA logs, Redacted App Logs) live under dedicated Tools page.
+  * Simple Mode: Centered single-column canvas (max-width 780px) with Health
+    Score ring, 3 calm buttons (Health Check / Apply Safe / Restore Stock), 1
+    live metric strip, and 4 profile pills (Quiet / Balanced / Competitive AC /
+    Streamer).
+  * Modals (kept off main pages): Ctrl+K Command Palette (560px centered),
+    Dry-Run Diff modal (Before → After), Match-Ready 3s checklist, Glossary
+    popover.
+
+- 4-Group / 12-Page Sidebar Navigation (One Job Per Screen) [NEW v3.5]:
+  * HOME
+    1. Overview (no sub-tabs: Health Score, 4 KPI cards, top 2–3 priority
+       fixes only, 4 Quick Action buttons, quiet drift nudges)
+  * OPTIMIZE
+    2. Windows (sub-tabs: Core & Latency | Memory & Security | Power & CPU |
+       Bloat — clean toggle rows + filter chips + Inspector Drawer)
+    3. Game Boost (sub-tabs: Library | Active Rules | Profiles — auto-scanned
+       games, process clamp rules, overlay tax meter, Console Mode)
+    4. GPU & Laptop (sub-tabs: Performance | Driver DRS | MSI & IRQ | Laptop —
+       spacious V/F Curve canvas, Reflex/LLM guard, VRR cap, ReBAR, P-Core
+       bitmask picker drawer, AC/Battery profiles, charger/hotspot health)
+    5. Network (sub-tabs: Live Monitor | Adapters | Diagnostics | SEA Routes —
+       full-width Ping/Jitter/Loss chart, UDP-Effective vs. TCP-Only split,
+       RSS, Wi-Fi lock, MTR, Path-MTU, IPv4/IPv6, Bufferbloat/SQM, PPPoE DB)
+    6. Display & Audio (sub-tabs: Display | Audio — integer Hz, Vibrance,
+       Mixed-Hz, FSO/PresentMode, Display Layout profiles, 24-bit/48kHz lock,
+       Loudness Eq, APO bypass, BT HFP alert, mismatch checker)
+    7. Input & USB (sub-tabs: Mouse Tester | USB Map | Keyboard & Pad —
+       full-width WM_INPUT 8KHz p50/p95/p99/DPI chart, uncluttered xHCI tree +
+       2.4GHz RF warning, 1:1 mouse/kb, gamepad drift circle)
+  * ANALYZE
+    8. Benchmarks (sub-tabs: Compare | Auto-Bisect | Stutters & DPC | Drivers —
+       Before/After card, CPU/GPU-bound bar, external CSV import, A/B Bisect
+       queue, clickable spike correlator, .sys DPC chart, driver regressions)
+    9. Storage (sub-tabs: Health | Caches | Game Configs — NVMe temp/TBW/PCIe/
+       TRIM/DirectStorage/Pagefile, shader cache purger + junction mover,
+       Engine.ini/Source 2/Apex configs + install-drive check)
+  * SYSTEM
+   10. Backups (sub-tabs: Timeline | Snapshots | Profiles — Ctrl+Z batch undo
+       timeline, named bookmarks, key viewer, Restore Point, Recovery .txt,
+       .trueframe export/import/diff, Support Report copy)
+   11. Tools (clean 2×3 card launcher: BIOS & RAM Playbook | Clean NVIDIA
+       Driver Stripper | DISM ISO Builder | Watchdog & WHEA Logs | App Logs |
+       External Vendor Tool Links)
+   12. Settings (sub-tabs: General | Appearance | Safety | Alerts — Portable
+       mode, tray/startup, Simple/Pro, Theme/Density/Font/Colorblind, en-US &
+       vi-VN, AC Safe Mode, WinRing0/PawnIO fallback, Progressive Unlock,
+       thresholds, opt-in SHA-256 update check, Clean Uninstall)
+  * Sidebar Footer Pill: Admin / Standard User badge + 1-click "Relaunch".
+
+================================================================================
+5. SEQUENTIAL IMPLEMENTATION ROADMAP
+================================================================================
+Write complete, compilable, production-ready C# 12 and XAML code with ZERO
+placeholder TODO comments.
+
+- Phase 1 [COMPLETED — UPDATE MANIFEST/MODEL FOR TrueFrame v3.4]:
+  * TrueFrame.csproj (formerly PureFPS.csproj), app.manifest (asInvoker + UAC
+    relaunch helper), App.xaml, App.xaml.cs
+  * Models/TweakDefinition.cs (Protocol/Domain, EvidenceTier, RequiresAdmin,
+    ImprovesText, TradeOffText, IsFavorite)
+  * Services/PrivilegeService.cs (Admin vs. Standard User capability gate)
+  * Services/AntiCheatGuardService.cs (add WinRing0/hidusbf safety flags)
+  * Services/RestorePointService.cs
+  * Services/RegistryBackupService.cs (--restore-all CLI, Named Bookmarks,
+    Undo/Redo Timeline, Portable Mode, Recovery Sheet, Update Drift Guard)
+  * Services/CrashWatchdogService.cs (60s BSOD/TDR flag, optional startup task)
+
+- Phase 2 [COMPLETED]:
+  * Data/tweaks.json (master registry/service/BCD/MMCSS/MPO/HDCP/input/NTFS DB;
+    ensure Fast Startup, SysMain, CEIP/App Experience, Defender exclusion hooks,
+    UDP/TCP labels, and plain-English tooltips are present)
+  * Services/TweakEngineService.cs (Anti-Cheat Safe Mode enforcement, presets,
+    Dry-Run diff preview, Custom Collections, Windows Update re-apply)
+
+- Phase 3 [NEXT]:
+  * Services/MsiModeAndIrqService.cs (PCIe MSI Mode, IRQ P-Core affinity bitmask,
+    PCIe link speed/width & ASPM L0 lock, USB xHCI topology/bandwidth/2.4GHz RF)
+  * Services/TimerAndStandbyRamService.cs (NtSetTimerResolution 0.500ms,
+    Standby/Modified list purge, EmptyWorkingSet, SeLockMemoryPrivilege)
+  * Services/GameWatcherService.cs (Auto Game Library Scanner, exclude list,
+    WMI watcher, High priority, EcoQoS disable, X3D/P-Core pinning, background
+    rules + overlay tax meter, dynamic C-State toggle, Console Mode, uptime/S0ix
+    audit, Laptop context profiles, Match-Ready check, Post-Game toast, crash
+    restore guard)
+
+- Phase 4:
+  * Services/NvApiService.cs (Core/Mem OC, dual V/F Curve editor, Force P0,
+    Auto Digital Vibrance, Confirm-Keep timer, NvAPI_DRS, Reflex/LLM guard,
+    VRR Frame-Cap V3, ReBAR whitelist, PerfLimit/Hotspot delta, Clean NVIDIA
+    Driver Stripper w/ INF MSI & Optimus strip)
+  * Services/HardwareMonitorService.cs (safe sensor fallback, silicon throttle &
+    brick-wattage audit, WHEA CPU Event ID 19 sentinel, SMBIOS/WMI BIOS & RAM
+    sub-timing Playbook generator)
+
+- Phase 5:
+  * Services/NetworkOptimizerService.cs (NIC descriptors, EEE/FlowControl/LSO,
+    RSS queue affinity, virtual NIC/metric/LLMNR/NetBIOS hygiene, Wi-Fi lock &
+    SSID channel scanner, AFD.sys/TCP/UDP stack, DSCP 46 + NLA, Auto-Firewall)
+  * Services/PingAndPacketLossMonitor.cs (Multi-Hop MTR, IPv4/IPv6 race &
+    reordering check, Path-MTU DF-bit auditor, SEA route history DB, Bufferbloat
+    A+..F + SQM advisor, DNS benchmarker)
+  * Services/AudioAndInputService.cs (WM_INPUT 8KHz p50/p95/p99 jitter, DPI ×
+    polling saturation, gamepad tester, gated USB polling warning, Loudness Eq,
+    24-bit 48kHz lock, mismatch & BT HFP trap audit, APO bypass, audiodg pin)
+  * Services/PresentMonBenchmarkService.cs (Before/After ETW frame-time, driver
+    regression tracker, frame-spike ETW correlator, PresentMode & CPU/GPU-bound
+    classifier, external CSV importer, ETW DPC .sys culprit blamer, DirectStorage/
+    TBW/TRIM, Shader/PSO cache & multi-engine configs, install-drive auditor)
+
+- Phase 6:
+  * Services/AutoBisectService.cs (automated PresentMon A/B tweak bisector +
+    Progressive Unlock gate)
+  * Services/DiagnosticsReportService.cs (Health Score 0–100, Conflict Detector,
+    Stock-Windows Drift Scanner, redacted Support Report Markdown, offline
+    HTML/JSON/CSV exporter, rotating redacted logs)
+  * Headless Win32 System Tray Daemon (--tray mode, <8 MB RAM, Quick-Menu)
+  * MainWindow.xaml + 4-Group / 12-Page Views (.xaml) & ViewModels (.cs) with
+    340px Slide-Over Inspector Drawer, Ctrl+K Palette, Panic Reset
+    (Ctrl+Shift+F12), Drag-and-Drop, Side-by-Side Diff, Glossary, Tour, Simple/
+    Pro modes, Display Layout Quick-Profiles, Match-Only Alert Silence,
+    Density/Theme/OLED/Font/Accessibility, en-US.json + vi-VN.json
+
+- Phase 7 (Validation & Hardening):
+  * End-to-end Safe Mode --restore-all & Clean Uninstall test, Standard User
+    (no UAC) test, Windows Update & Stock-Windows Drift simulation, Conflict
+    Detector checks, Anti-Cheat Safe Mode block verification (Vanguard/FACEIT/
+    EAC), CLI audit report export, opt-in update SHA-256 verification, and clean
+    x64 portable/release build.
+
+================================================================================
+6. HARD BOUNDARY MATRIX (TRUE ABSOLUTE LIMIT FOR SAFE USER-MODE WINDOWS)
+================================================================================
+Layer                  | Inside TrueFrame v3.5?    | Notes / Hard Ceiling
+-----------------------|---------------------------|---------------------------
+Standard User (No UAC) | YES (HKCU + Diagnostics)  | Zero prompt, clear badges
+Admin Safe OS/App      | YES (100% covered)        | Real gains, revertible
+User-Mode Experimental | YES (Bisect-validated)    | Kept ONLY if PresentMon wins
+Runtime Diagnostics    | YES (100% covered)        | Spike correlator, PCIe/RF/BT
+Daily-Driver QoL & UX  | YES (45-item + 12-page)   | Spacious Pro GUI, Drawer
+Local Analytics        | YES (100% offline)        | Diff, Health Score, CSV/HTML
+Vendor SDK (NvAPI/IGCL)| YES (100% covered)        | Official signed APIs
+BIOS / RAM Sub-timings | GUIDED PLAYBOOK ONLY      | Cannot safely write from OS
+CPU Undervolt / EC Fan | READ + EXTERNAL LAUNCHER  | Ring-0 writes trip AC/AV
+Router SQM / ISP Hop   | DIAGNOSED + SQM TARGETS   | Must be set on router/ISP
+Physical Click-to-Phot | IMPORT EXTERNAL CSV ONLY  | Needs optical sensor (LDAT)
+Unsigned Ring-0 / HVCI | BLOCKED (Anti-Cheat Safe) | Violates Vanguard/FACEIT/EAC
+================================================================================
+
+================================================================================
+TrueFrame SPECIFICATION CORRECTIONS (amends v3.5 Final)
+================================================================================
+Keep all of v3.5 except where this file says otherwise. Where they conflict,
+this file wins. It replaces the earlier "v3.5 Update" file.
+
+A. PRIVILEGE MODEL AND BACKUP SECURITY
+   (amends Section 1 "Dual-Privilege", Module 1 items 2 and 3, and item 7)
+
+1. app.manifest is asInvoker. PrivilegeService gates each capability, and the
+   app offers "Relaunch as Administrator".
+2. Two separate backup stores:
+   - User store:   %LocalAppData%\TrueFrame\  (HKCU and per-user changes only)
+   - System store: %ProgramData%\TrueFrame\   (all machine-wide changes;
+     writable by Administrators and SYSTEM only)
+   These replace the %AppData% paths in v3.5. pending_oc.flag stays in the
+   system store.
+3. An elevated process never performs a machine-wide write based on data read
+   from a user-writable location. Entries in the user store may only change
+   HKCU and other per-user settings; anything else there is rejected.
+4. Standard User Mode must start without needing access to the system store.
+5. If the elevated account differs from the signed-in desktop user, disable
+   per-user tweaks and per-user restore in that window and explain why.
+6. --restore-all restores the current user's store and, when elevated, the
+   system store. It reports anything skipped for lack of rights or because it
+   belongs to another user.
+7. Portable Mode never moves the system store next to the executable.
+
+B. WINDOWS LIMITS (refines Section 4 [G]: Conflict Detector, Drift Scanner,
+   Display Profiles, Alert Silence, Progressive Unlock)
+
+1. Reflex detection
+   - Read the in-game setting from the config file for games whose format has
+     been verified (read-only). Otherwise ask once per game and remember the
+     answer. Show "Unknown" rather than guessing.
+
+2. Drift baselines
+   - Ship baselines captured from clean installs of each supported build and
+     edition, recording build and date. No baseline for a build means no drift
+     verdict.
+   - Let users save their own "known good" baseline and compare against it.
+
+3. DPI scaling
+   - Approved exception to the official-API rule: use the undocumented
+     DisplayConfig DPI calls, only on builds that have been tested, with
+     read-back and a 15s Confirm-Keep revert.
+   - On other builds, or on failure, open Windows display settings.
+
+4. Alert silence
+   - Mute the system-sounds session (documented Core Audio API).
+   - Turn off toasts with the per-user notification registry setting, snapshot
+     it first and restore it on exit and on next start after a crash. Enable
+     only on tested builds.
+   - Otherwise guide the user to Windows' own automatic Do Not Disturb rules.
+
+5. Progressive Unlock without elevation
+   - If PresentMon lacks rights, offer a one-time, admin-approved step that adds
+     the user to "Performance Log Users" (takes effect after signing in again).
+     Explain it, make it reversible, and keep "Skip".
+
+6. What the features may claim
+   - Conflict Detector warns and offers a fix; it never changes settings alone.
+   - Drift Scanner reports "differs from baseline", not "broken", marks OEM and
+     organisation policy values, and resets only what the user selects, after a
+     diff preview and snapshot.
+   - Display Profiles use QueryDisplayConfig/SetDisplayConfig with a 15s
+     Confirm-Keep revert.
+
+C. SAFETY CORRECTIONS
+ - The driver stripper keeps Optimus components (overrides Module 3).
+ - Disabling CPU C-states is Experimental, off by default and in no preset.
+ - Defender exclusions and Spectre/Meltdown overrides are never part of
+   "Boost Now", "Apply All" or any preset.
+
+D. UI CORRECTIONS
+ - Pro Engineer Mode is the 4-group / 12-page layout, not "7-tab".
+ - Ctrl+1..Ctrl+9 open pages 1-9. Backups, Tools and Settings are reached
+   through the sidebar or Ctrl+K.
+
+E. SECTION 5 REPLACEMENT: ROADMAP
+
+Already in the code (keep and extend, do not rewrite):
+ - Project, manifest (still requireAdministrator), registry backup, restore
+   point, crash watchdog, --restore-all
+ - tweaks.json and TweakEngineService
+ - MSI/IRQ service, timer and standby RAM service, game watcher (priority,
+   EcoQoS, topology affinity, Console Mode, game-time vibrance)
+ - AC/battery switcher (own power plans, refresh rate, GPU reset on battery)
+ - NvApiService (offsets, V/F undervolt, vibrance, driver profile) and
+   HardwareMonitorService (basic sensors, follows Safe Mode)
+ - AntiCheatGuardService (service detection and tweak enforcement)
+The services are not yet started by the app, because there are no screens.
+
+As-built rule: X3D V-Cache CCDs and CPUs that would be left with fewer than 8
+logical processors keep Core 0.
+
+Build status: the Phase 4 build compiled on Windows. Later changes compile only
+against stand-in libraries and are not yet confirmed on Windows.
+
+Remaining work, in this order:
+ Step 1. PrivilegeService, split backup stores (Section A), asInvoker manifest,
+         relaunch helper.
+ Step 2. TweakDefinition fields: Protocol/Domain, EvidenceTier, RequiresAdmin,
+         ImprovesText, TradeOffText, IsFavorite; add the Experimental risk
+         level; fill them in tweaks.json.
+ Step 3. Background process rules and per-game profiles (profiles.json).
+ Step 4. Everything else under Phases 3 and 4 that is not in the code yet, plus
+         the WinRing0/hidusbf guard flags.
+ Then:   Phases 5, 6 and 7 as written in v3.5.

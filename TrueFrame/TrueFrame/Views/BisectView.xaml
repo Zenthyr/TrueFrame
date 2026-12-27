@@ -1,0 +1,27 @@
+<UserControl x:Class="TrueFrame.Views.BisectView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+    <StackPanel>
+      <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Heading}"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding Note}"/>
+      <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Candidates}" IsEnabled="{Binding CanEdit}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="0,4,0,0" ToolTip="{Binding Detail}">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding Selected}" IsEnabled="{Binding CanSelect, Mode=OneWay}"/>
+              <TextBlock Foreground="{DynamicResource Warn}" Text="{Binding LockReason, Mode=OneWay}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <WrapPanel Margin="0,12,0,0">
+        <Button Margin="0,0,8,0" Content="{Binding RunText}" Command="{Binding RunCommand}"/>
+        <Button Margin="0,0,8,0" Content="{Binding CancelText}" Command="{Binding CancelCommand}"/>
+        <Button Margin="0,0,8,0" Content="{Binding RevertText}" Command="{Binding RevertCommand}"/>
+      </WrapPanel>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Text="{Binding Status}"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Results}"/>
+    </StackPanel>
+  </Border>
+</UserControl>

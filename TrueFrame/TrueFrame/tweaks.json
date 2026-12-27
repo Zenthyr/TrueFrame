@@ -1,0 +1,1499 @@
+[
+  {
+    "Id": "mmcss_gpu",
+    "NameKey": "tweak.mmcss_gpu",
+    "Category": "MMCSS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Gpu",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.mmcss_gpu.improves",
+    "TradeOffText": "tweak.mmcss_gpu.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "Name": "GPU Priority",
+        "ValueKind": "DWord",
+        "Value": 8
+      }
+    ]
+  },
+  {
+    "Id": "mmcss_cpu",
+    "NameKey": "tweak.mmcss_cpu",
+    "Category": "MMCSS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.mmcss_cpu.improves",
+    "TradeOffText": "tweak.mmcss_cpu.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "Name": "Priority",
+        "ValueKind": "DWord",
+        "Value": 6
+      }
+    ]
+  },
+  {
+    "Id": "mmcss_category",
+    "NameKey": "tweak.mmcss_category",
+    "Category": "MMCSS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.mmcss_category.improves",
+    "TradeOffText": "tweak.mmcss_category.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "Name": "Scheduling Category",
+        "ValueKind": "String",
+        "Value": "High"
+      }
+    ]
+  },
+  {
+    "Id": "mmcss_sfio",
+    "NameKey": "tweak.mmcss_sfio",
+    "Category": "MMCSS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Storage",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.mmcss_sfio.improves",
+    "TradeOffText": "tweak.mmcss_sfio.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "Name": "SFIO Priority",
+        "ValueKind": "String",
+        "Value": "High"
+      }
+    ]
+  },
+  {
+    "Id": "responsiveness",
+    "NameKey": "tweak.responsiveness",
+    "Category": "MMCSS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.responsiveness.improves",
+    "TradeOffText": "tweak.responsiveness.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "Name": "SystemResponsiveness",
+        "ValueKind": "DWord",
+        "Value": 10
+      }
+    ]
+  },
+  {
+    "Id": "net_throttle",
+    "NameKey": "tweak.net_throttle",
+    "Category": "MMCSS",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.net_throttle.improves",
+    "TradeOffText": "tweak.net_throttle.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "Name": "NetworkThrottlingIndex",
+        "ValueKind": "DWord",
+        "Value": 4294967295
+      }
+    ]
+  },
+  {
+    "Id": "app_capture",
+    "NameKey": "tweak.app_capture",
+    "Category": "Gaming",
+    "Risk": "Safe",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Gpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.app_capture.improves",
+    "TradeOffText": "tweak.app_capture.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "Name": "AppCaptureEnabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "game_dvr",
+    "NameKey": "tweak.game_dvr",
+    "Category": "Gaming",
+    "Risk": "Safe",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Gpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.game_dvr.improves",
+    "TradeOffText": "tweak.game_dvr.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\System\\GameConfigStore",
+        "Name": "GameDVR_Enabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "dvr_policy",
+    "NameKey": "tweak.dvr_policy",
+    "Category": "Gaming",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Gpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.dvr_policy.improves",
+    "TradeOffText": "tweak.dvr_policy.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+        "Name": "AllowGameDVR",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "game_mode",
+    "NameKey": "tweak.game_mode",
+    "Category": "Gaming",
+    "Risk": "Safe",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.game_mode.improves",
+    "TradeOffText": "tweak.game_mode.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\GameBar",
+        "Name": "AllowAutoGameMode",
+        "ValueKind": "DWord",
+        "Value": 1
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\GameBar",
+        "Name": "AutoGameModeEnabled",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "guide_button",
+    "NameKey": "tweak.guide_button",
+    "Category": "Gaming",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.guide_button.improves",
+    "TradeOffText": "tweak.guide_button.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\GameBar",
+        "Name": "UseNexusForGameBarEnabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "hags",
+    "NameKey": "tweak.hags",
+    "Category": "Gaming",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Gpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.hags.improves",
+    "TradeOffText": "tweak.hags.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+        "Name": "HwSchMode",
+        "ValueKind": "DWord",
+        "Value": 2
+      }
+    ]
+  },
+  {
+    "Id": "svc_diagtrack",
+    "NameKey": "tweak.svc_diagtrack",
+    "Category": "Services",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu, Storage",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.svc_diagtrack.improves",
+    "TradeOffText": "tweak.svc_diagtrack.tradeoff",
+    "Operations": [
+      {
+        "Type": "Service",
+        "Path": "DiagTrack",
+        "Value": 4
+      }
+    ]
+  },
+  {
+    "Id": "svc_dmwappush",
+    "NameKey": "tweak.svc_dmwappush",
+    "Category": "Services",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.svc_dmwappush.improves",
+    "TradeOffText": "tweak.svc_dmwappush.tradeoff",
+    "Operations": [
+      {
+        "Type": "Service",
+        "Path": "dmwappushservice",
+        "Value": 4
+      }
+    ]
+  },
+  {
+    "Id": "svc_sysmain",
+    "NameKey": "tweak.svc_sysmain",
+    "Category": "Services",
+    "Risk": "Advanced",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Memory, Storage",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.svc_sysmain.improves",
+    "TradeOffText": "tweak.svc_sysmain.tradeoff",
+    "Operations": [
+      {
+        "Type": "Service",
+        "Path": "SysMain",
+        "Value": 4
+      }
+    ]
+  },
+  {
+    "Id": "telemetry",
+    "NameKey": "tweak.telemetry",
+    "Category": "Privacy",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "None",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.telemetry.improves",
+    "TradeOffText": "tweak.telemetry.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "Name": "AllowTelemetry",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "ad_id",
+    "NameKey": "tweak.ad_id",
+    "Category": "Privacy",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "None",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.ad_id.improves",
+    "TradeOffText": "tweak.ad_id.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "Name": "Enabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "silent_apps",
+    "NameKey": "tweak.silent_apps",
+    "Category": "Privacy",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Storage",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.silent_apps.improves",
+    "TradeOffText": "tweak.silent_apps.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "Name": "SilentInstalledAppsEnabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "background_apps",
+    "NameKey": "tweak.background_apps",
+    "Category": "Privacy",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu, Memory",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.background_apps.improves",
+    "TradeOffText": "tweak.background_apps.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+        "Name": "GlobalUserDisabled",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "task_appraiser",
+    "NameKey": "tweak.task_appraiser",
+    "Category": "Tasks",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu, Storage",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.task_appraiser.improves",
+    "TradeOffText": "tweak.task_appraiser.tradeoff",
+    "Operations": [
+      {
+        "Type": "ScheduledTask",
+        "Path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+        "Value": false
+      }
+    ]
+  },
+  {
+    "Id": "task_updater",
+    "NameKey": "tweak.task_updater",
+    "Category": "Tasks",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu, Storage",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.task_updater.improves",
+    "TradeOffText": "tweak.task_updater.tradeoff",
+    "Operations": [
+      {
+        "Type": "ScheduledTask",
+        "Path": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+        "Value": false
+      }
+    ]
+  },
+  {
+    "Id": "task_ceip",
+    "NameKey": "tweak.task_ceip",
+    "Category": "Tasks",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.task_ceip.improves",
+    "TradeOffText": "tweak.task_ceip.tradeoff",
+    "Operations": [
+      {
+        "Type": "ScheduledTask",
+        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+        "Value": false
+      }
+    ]
+  },
+  {
+    "Id": "task_usbceip",
+    "NameKey": "tweak.task_usbceip",
+    "Category": "Tasks",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Cpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.task_usbceip.improves",
+    "TradeOffText": "tweak.task_usbceip.tradeoff",
+    "Operations": [
+      {
+        "Type": "ScheduledTask",
+        "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+        "Value": false
+      }
+    ]
+  },
+  {
+    "Id": "fast_startup",
+    "NameKey": "tweak.fast_startup",
+    "Category": "Power",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Kernel, Storage",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.fast_startup.improves",
+    "TradeOffText": "tweak.fast_startup.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+        "Name": "HiberbootEnabled",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "power_throttling",
+    "NameKey": "tweak.power_throttling",
+    "Category": "Power",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.power_throttling.improves",
+    "TradeOffText": "tweak.power_throttling.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+        "Name": "PowerThrottlingOff",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "usb_suspend",
+    "NameKey": "tweak.usb_suspend",
+    "Category": "Power",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.usb_suspend.improves",
+    "TradeOffText": "tweak.usb_suspend.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\USB",
+        "Name": "DisableSelectiveSuspend",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "ntfs_8dot3",
+    "NameKey": "tweak.ntfs_8dot3",
+    "Category": "NTFS",
+    "Risk": "Advanced",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Storage",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.ntfs_8dot3.improves",
+    "TradeOffText": "tweak.ntfs_8dot3.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "Name": "NtfsDisable8dot3NameCreation",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "ntfs_lastaccess",
+    "NameKey": "tweak.ntfs_lastaccess",
+    "Category": "NTFS",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Storage",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.ntfs_lastaccess.improves",
+    "TradeOffText": "tweak.ntfs_lastaccess.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "Name": "NtfsDisableLastAccessUpdate",
+        "ValueKind": "DWord",
+        "Value": 2147483649
+      }
+    ]
+  },
+  {
+    "Id": "mouse_accel",
+    "NameKey": "tweak.mouse_accel",
+    "Category": "Input",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.mouse_accel.improves",
+    "TradeOffText": "tweak.mouse_accel.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Mouse",
+        "Name": "MouseSpeed",
+        "ValueKind": "String",
+        "Value": "0"
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Mouse",
+        "Name": "MouseThreshold1",
+        "ValueKind": "String",
+        "Value": "0"
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Mouse",
+        "Name": "MouseThreshold2",
+        "ValueKind": "String",
+        "Value": "0"
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Mouse",
+        "Name": "SmoothMouseXCurve",
+        "ValueKind": "Binary",
+        "Value": "AAAAAAAAAADAzAwAAAAAAICZGQAAAAAAQGYmAAAAAAAAMzMAAAAAAA=="
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Mouse",
+        "Name": "SmoothMouseYCurve",
+        "ValueKind": "Binary",
+        "Value": "AAAAAAAAAAAAADgAAAAAAAAAcAAAAAAAAACoAAAAAAAAAOAAAAAAAA=="
+      }
+    ]
+  },
+  {
+    "Id": "keyboard_repeat",
+    "NameKey": "tweak.keyboard_repeat",
+    "Category": "Input",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.keyboard_repeat.improves",
+    "TradeOffText": "tweak.keyboard_repeat.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Keyboard",
+        "Name": "KeyboardDelay",
+        "ValueKind": "String",
+        "Value": "0"
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Keyboard",
+        "Name": "KeyboardSpeed",
+        "ValueKind": "String",
+        "Value": "31"
+      }
+    ]
+  },
+  {
+    "Id": "sticky_hotkey",
+    "NameKey": "tweak.sticky_hotkey",
+    "Category": "Input",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.sticky_hotkey.improves",
+    "TradeOffText": "tweak.sticky_hotkey.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+        "Name": "Flags",
+        "ValueKind": "String",
+        "Value": "506"
+      }
+    ]
+  },
+  {
+    "Id": "filter_hotkey",
+    "NameKey": "tweak.filter_hotkey",
+    "Category": "Input",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.filter_hotkey.improves",
+    "TradeOffText": "tweak.filter_hotkey.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
+        "Name": "Flags",
+        "ValueKind": "String",
+        "Value": "122"
+      }
+    ]
+  },
+  {
+    "Id": "toggle_hotkey",
+    "NameKey": "tweak.toggle_hotkey",
+    "Category": "Input",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Input",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.toggle_hotkey.improves",
+    "TradeOffText": "tweak.toggle_hotkey.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
+        "Name": "Flags",
+        "ValueKind": "String",
+        "Value": "58"
+      }
+    ]
+  },
+  {
+    "Id": "transparency",
+    "NameKey": "tweak.transparency",
+    "Category": "Visual",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Gpu",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.transparency.improves",
+    "TradeOffText": "tweak.transparency.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "Name": "EnableTransparency",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "menu_delay",
+    "NameKey": "tweak.menu_delay",
+    "Category": "Visual",
+    "Risk": "Safe",
+    "Effect": "Noticeable",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Display",
+    "Evidence": "Documented",
+    "RequiresAdmin": false,
+    "ImprovesText": "tweak.menu_delay.improves",
+    "TradeOffText": "tweak.menu_delay.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKCU\\Control Panel\\Desktop",
+        "Name": "MenuShowDelay",
+        "ValueKind": "String",
+        "Value": "0"
+      }
+    ]
+  },
+  {
+    "Id": "bcd_useplatformtick",
+    "NameKey": "tweak.bcd_useplatformtick",
+    "Category": "Boot",
+    "Risk": "Advanced",
+    "Effect": "Unproven",
+    "AntiCheatSafe": false,
+    "RequiresReboot": true,
+    "Domain": "Kernel",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.bcd_useplatformtick.improves",
+    "TradeOffText": "tweak.bcd_useplatformtick.tradeoff",
+    "Operations": [
+      {
+        "Type": "BcdEdit",
+        "Name": "useplatformtick",
+        "ValueKind": "String",
+        "Value": "yes"
+      }
+    ]
+  },
+  {
+    "Id": "bcd_disabledynamictick",
+    "NameKey": "tweak.bcd_disabledynamictick",
+    "Category": "Boot",
+    "Risk": "Advanced",
+    "Effect": "Unproven",
+    "AntiCheatSafe": false,
+    "RequiresReboot": true,
+    "Domain": "Kernel",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.bcd_disabledynamictick.improves",
+    "TradeOffText": "tweak.bcd_disabledynamictick.tradeoff",
+    "Operations": [
+      {
+        "Type": "BcdEdit",
+        "Name": "disabledynamictick",
+        "ValueKind": "String",
+        "Value": "yes"
+      }
+    ]
+  },
+  {
+    "Id": "bcd_tscsyncpolicy",
+    "NameKey": "tweak.bcd_tscsyncpolicy",
+    "Category": "Boot",
+    "Risk": "Advanced",
+    "Effect": "Unproven",
+    "AntiCheatSafe": false,
+    "RequiresReboot": true,
+    "Domain": "Kernel",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.bcd_tscsyncpolicy.improves",
+    "TradeOffText": "tweak.bcd_tscsyncpolicy.tradeoff",
+    "Operations": [
+      {
+        "Type": "BcdEdit",
+        "Name": "tscsyncpolicy",
+        "ValueKind": "String",
+        "Value": "Enhanced"
+      }
+    ]
+  },
+  {
+    "Id": "tcp_tcpackfrequency",
+    "NameKey": "tweak.tcp_tcpackfrequency",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_tcpackfrequency.improves",
+    "TradeOffText": "tweak.tcp_tcpackfrequency.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{TCPIP}",
+        "Name": "TcpAckFrequency",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "tcp_tcpnodelay",
+    "NameKey": "tweak.tcp_tcpnodelay",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_tcpnodelay.improves",
+    "TradeOffText": "tweak.tcp_tcpnodelay.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{TCPIP}",
+        "Name": "TCPNoDelay",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "tcp_tcpdelackticks",
+    "NameKey": "tweak.tcp_tcpdelackticks",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_tcpdelackticks.improves",
+    "TradeOffText": "tweak.tcp_tcpdelackticks.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{TCPIP}",
+        "Name": "TcpDelAckTicks",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "nic_eee",
+    "NameKey": "tweak.nic_eee",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_eee.improves",
+    "TradeOffText": "tweak.nic_eee.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*EEE",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_green",
+    "NameKey": "tweak.nic_green",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_green.improves",
+    "TradeOffText": "tweak.nic_green.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "EnableGreenEthernet",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_intmod",
+    "NameKey": "tweak.nic_intmod",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Cpu, Udp, Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_intmod.improves",
+    "TradeOffText": "tweak.nic_intmod.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*InterruptModeration",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_arp",
+    "NameKey": "tweak.nic_arp",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_arp.improves",
+    "TradeOffText": "tweak.nic_arp.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*PMARPOffload",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_ns",
+    "NameKey": "tweak.nic_ns",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_ns.improves",
+    "TradeOffText": "tweak.nic_ns.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*PMNSOffload",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_rx",
+    "NameKey": "tweak.nic_rx",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_rx.improves",
+    "TradeOffText": "tweak.nic_rx.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*ReceiveBuffers",
+        "ValueKind": "String",
+        "Value": "@max",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_tx",
+    "NameKey": "tweak.nic_tx",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_tx.improves",
+    "TradeOffText": "tweak.nic_tx.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*TransmitBuffers",
+        "ValueKind": "String",
+        "Value": "@max",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_flow",
+    "NameKey": "tweak.nic_flow",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_flow.improves",
+    "TradeOffText": "tweak.nic_flow.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "*FlowControl",
+        "ValueKind": "String",
+        "Value": "0",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_roam",
+    "NameKey": "tweak.nic_roam",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_roam.improves",
+    "TradeOffText": "tweak.nic_roam.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "RoamAggressiveness",
+        "ValueKind": "String",
+        "Value": "@min",
+        "OnlyIfPresent": true
+      }
+    ]
+  },
+  {
+    "Id": "nic_power",
+    "NameKey": "tweak.nic_power",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.nic_power.improves",
+    "TradeOffText": "tweak.nic_power.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "{NIC}",
+        "Name": "PnPCapabilities",
+        "ValueKind": "DWord",
+        "Value": 24
+      }
+    ]
+  },
+  {
+    "Id": "timer_global",
+    "NameKey": "tweak.timer_global",
+    "Category": "Timer",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Kernel",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.timer_global.improves",
+    "TradeOffText": "tweak.timer_global.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "Name": "GlobalTimerResolutionRequests",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "net_timewait",
+    "NameKey": "tweak.net_timewait",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.net_timewait.improves",
+    "TradeOffText": "tweak.net_timewait.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+        "Name": "TcpTimedWaitDelay",
+        "ValueKind": "DWord",
+        "Value": 30
+      }
+    ]
+  },
+  {
+    "Id": "net_maxuserport",
+    "NameKey": "tweak.net_maxuserport",
+    "Category": "Network",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp, Udp",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.net_maxuserport.improves",
+    "TradeOffText": "tweak.net_maxuserport.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+        "Name": "MaxUserPort",
+        "ValueKind": "DWord",
+        "Value": 65534
+      }
+    ]
+  },
+  {
+    "Id": "net_qosreserve",
+    "NameKey": "tweak.net_qosreserve",
+    "Category": "Network",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Tcp, Udp",
+    "Evidence": "Placebo",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.net_qosreserve.improves",
+    "TradeOffText": "tweak.net_qosreserve.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched",
+        "Name": "NonBestEffortLimit",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "afd_fastpath",
+    "NameKey": "tweak.afd_fastpath",
+    "Category": "Network",
+    "Risk": "Advanced",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.afd_fastpath.improves",
+    "TradeOffText": "tweak.afd_fastpath.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters",
+        "Name": "FastSendDatagramThreshold",
+        "ValueKind": "DWord",
+        "Value": 1500
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters",
+        "Name": "FastCopyReceiveThreshold",
+        "ValueKind": "DWord",
+        "Value": 1500
+      }
+    ]
+  },
+  {
+    "Id": "afd_nohold",
+    "NameKey": "tweak.afd_nohold",
+    "Category": "Network",
+    "Risk": "Experimental",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.afd_nohold.improves",
+    "TradeOffText": "tweak.afd_nohold.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters",
+        "Name": "DoNotHoldNicBuffers",
+        "ValueKind": "DWord",
+        "Value": 1
+      }
+    ]
+  },
+  {
+    "Id": "afd_buffers",
+    "NameKey": "tweak.afd_buffers",
+    "Category": "Network",
+    "Risk": "Experimental",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp, Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.afd_buffers.improves",
+    "TradeOffText": "tweak.afd_buffers.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters",
+        "Name": "DefaultReceiveWindow",
+        "ValueKind": "DWord",
+        "Value": 65536
+      },
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters",
+        "Name": "DefaultSendWindow",
+        "ValueKind": "DWord",
+        "Value": 65536
+      }
+    ]
+  },
+  {
+    "Id": "net_llmnr",
+    "NameKey": "tweak.net_llmnr",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": true,
+    "Domain": "Udp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.net_llmnr.improves",
+    "TradeOffText": "tweak.net_llmnr.tradeoff",
+    "Operations": [
+      {
+        "Type": "Registry",
+        "Path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient",
+        "Name": "EnableMulticast",
+        "ValueKind": "DWord",
+        "Value": 0
+      }
+    ]
+  },
+  {
+    "Id": "tcp_ctcp",
+    "NameKey": "tweak.tcp_ctcp",
+    "Category": "Network",
+    "Risk": "Moderate",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_ctcp.improves",
+    "TradeOffText": "tweak.tcp_ctcp.tradeoff",
+    "Operations": [
+      {
+        "Type": "NetSetting",
+        "Path": "internet",
+        "Name": "congestionprovider",
+        "ValueKind": "String",
+        "Value": "ctcp"
+      }
+    ]
+  },
+  {
+    "Id": "tcp_bbr2",
+    "NameKey": "tweak.tcp_bbr2",
+    "Category": "Network",
+    "Risk": "Experimental",
+    "Effect": "Situational",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Tcp",
+    "Evidence": "Anecdotal",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_bbr2.improves",
+    "TradeOffText": "tweak.tcp_bbr2.tradeoff",
+    "Operations": [
+      {
+        "Type": "NetSetting",
+        "Path": "internet",
+        "Name": "congestionprovider",
+        "ValueKind": "String",
+        "Value": "bbr2"
+      }
+    ]
+  },
+  {
+    "Id": "tcp_ecn_off",
+    "NameKey": "tweak.tcp_ecn_off",
+    "Category": "Network",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_ecn_off.improves",
+    "TradeOffText": "tweak.tcp_ecn_off.tradeoff",
+    "Operations": [
+      {
+        "Type": "NetSetting",
+        "Path": "global",
+        "Name": "ecncapability",
+        "ValueKind": "String",
+        "Value": "disabled"
+      }
+    ]
+  },
+  {
+    "Id": "tcp_timestamps_off",
+    "NameKey": "tweak.tcp_timestamps_off",
+    "Category": "Network",
+    "Risk": "Safe",
+    "Effect": "Unproven",
+    "AntiCheatSafe": true,
+    "RequiresReboot": false,
+    "Domain": "Tcp",
+    "Evidence": "Documented",
+    "RequiresAdmin": true,
+    "ImprovesText": "tweak.tcp_timestamps_off.improves",
+    "TradeOffText": "tweak.tcp_timestamps_off.tradeoff",
+    "Operations": [
+      {
+        "Type": "NetSetting",
+        "Path": "global",
+        "Name": "timestamps",
+        "ValueKind": "String",
+        "Value": "disabled"
+      }
+    ]
+  }
+]

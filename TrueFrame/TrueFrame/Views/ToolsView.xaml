@@ -1,0 +1,56 @@
+<UserControl x:Class="TrueFrame.Views.ToolsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <UniformGrid Columns="2">
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding BiosTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding BiosNote}"/>
+          <Button HorizontalAlignment="Left" Content="{Binding OpenText}" AutomationProperties.Name="{Binding BiosTitle}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="3"/>
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding DriverTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding DriverNote}"/>
+          <Button HorizontalAlignment="Left" Content="{Binding OpenText}" AutomationProperties.Name="{Binding DriverTitle}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="3"/>
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding IsoTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding IsoNote}"/>
+          
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding WheaTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding WheaNote}"/>
+          <Button HorizontalAlignment="Left" Content="{Binding OpenText}" AutomationProperties.Name="{Binding WheaTitle}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="3"/>
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LogsTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding LogsNote}"/>
+          <Button HorizontalAlignment="Left" Content="{Binding OpenText}" AutomationProperties.Name="{Binding LogsTitle}" Command="{Binding LogsCommand}"/>
+        </StackPanel>
+      </Border>
+      <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+        <StackPanel>
+          <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding LinksTitle}"/>
+          <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding LinksNote}"/>
+          <WrapPanel>
+            <Button Margin="0,0,8,8" Content="NVIDIA drivers" Command="{Binding LinkCommand}" CommandParameter="https://www.nvidia.com/drivers/"/>
+            <Button Margin="0,0,8,8" Content="AMD drivers" Command="{Binding LinkCommand}" CommandParameter="https://www.amd.com/en/support/download/drivers.html"/>
+            <Button Margin="0,0,8,8" Content="Intel drivers" Command="{Binding LinkCommand}" CommandParameter="https://www.intel.com/content/www/us/en/download-center/home.html"/>
+            <Button Margin="0,0,8,8" Content="7-Zip" Command="{Binding LinkCommand}" CommandParameter="https://www.7-zip.org/"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+  </StackPanel>
+</UserControl>

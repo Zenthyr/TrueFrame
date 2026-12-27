@@ -1,0 +1,53 @@
+<UserControl x:Class="TrueFrame.Views.GpuLaptopView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:TrueFrame.Views">
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding ProfilesHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding ProfilesNote}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Power}"/>
+        <ItemsControl ItemsSource="{Binding Profiles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,12,0,0">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="{Binding DataContext.ApplyText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.ApplyProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                <StackPanel Margin="0,0,12,0" ToolTip="{Binding Detail}">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Name}"/>
+                  <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding Detail}"/>
+                  <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="{Binding RevertText}" Command="{Binding RevertProfileCommand}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding PcieHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Links}"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,0" Content="{Binding AspmOffText}" ToolTip="{Binding AspmTip}" Command="{Binding AspmOffCommand}"/>
+          <Button Margin="0,0,8,0" Content="{Binding AspmRevertText}" Command="{Binding AspmRevertCommand}"/>
+          <Button Content="{Binding RefreshText}" Command="{Binding RefreshCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding HealthHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding HealthNote}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding SensorsText}" Command="{Binding SensorsCommand}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Sensors}"/>
+      </StackPanel>
+    </Border>
+    <views:GpuTuningView DataContext="{Binding Tuning}"/>
+    <views:GpuDriverView DataContext="{Binding Driver}"/>
+    <views:GpuAuditView DataContext="{Binding Audit}"/>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,93 @@
+<UserControl x:Class="TrueFrame.Views.GameBoostView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding ProfilesHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding EmptyText}"/>
+        <ItemsControl ItemsSource="{Binding Profiles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,12,0,0">
+                <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="{Binding Title, Mode=OneWay}"/>
+                <WrapPanel>
+              <CheckBox Margin="0,0,16,0" Content="{Binding DataContext.HighPriorityText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.HighPriorityTip, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding HighPriority}"/>
+              <CheckBox Margin="0,0,16,0" Content="{Binding DataContext.EcoText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.EcoTip, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding DisableEcoQos}"/>
+              <CheckBox Margin="0,0,16,0" Content="{Binding DataContext.AffinityText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.AffinityTip, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding TopologyAffinity}"/>
+              <CheckBox Margin="0,0,16,0" Content="{Binding DataContext.ConsoleText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.ConsoleTip, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding ConsoleMode}"/>
+                  <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.VibranceText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.VibranceTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBox Width="56" Margin="0,0,16,0" Text="{Binding Vibrance, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DataContext.VibranceTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <Button Margin="0,0,8,0" Content="{Binding DataContext.SaveText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <Button Content="{Binding DataContext.RemoveText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </WrapPanel>
+                <TextBlock Margin="0,8,0,4" Foreground="{DynamicResource Muted}" Text="{Binding DataContext.DriverHeading, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                <TextBlock Foreground="{DynamicResource Warn}" Text="{Binding DataContext.DriverLock, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                <WrapPanel>
+                  <Button Margin="0,0,8,8" Content="{Binding DataContext.CapText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.CapTip, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.CapCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <Button Margin="0,0,8,8" Content="{Binding DataContext.UncapText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.CapTip, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.UncapCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <Button Margin="0,0,8,8" Content="{Binding DataContext.AnselOffText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.AnselTip, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.AnselOffCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <Button Margin="0,0,8,8" Content="{Binding DataContext.AnselRestoreText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.AnselTip, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.AnselRestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <TextBlock Margin="0,0,6,8" VerticalAlignment="Center" Text="{Binding DataContext.ReflexLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <ComboBox Width="120" Margin="0,0,8,8" ItemsSource="{Binding DataContext.ReflexChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Reflex}" ToolTip="{Binding DataContext.ReflexTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <Button Margin="0,0,8,8" Content="{Binding DataContext.ReflexApplyText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.ReflexTip, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.ReflexCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </WrapPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding DataContext.RebarNote, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                <Expander Margin="0,8,0,0" Header="{Binding DataContext.RulesText, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                  <StackPanel Margin="0,8,0,0">
+                    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding DataContext.RulesNote, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <ItemsControl ItemsSource="{Binding Rules}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.RuleNameText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.RuleNameTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <TextBox Width="150" Margin="0,0,16,0" Text="{Binding ProcessName, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DataContext.RuleNameTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.RulePriorityText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.RulePriorityTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <ComboBox Width="130" Margin="0,0,16,0" ItemsSource="{Binding DataContext.Priorities, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Priority}" ToolTip="{Binding DataContext.RulePriorityTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <CheckBox Margin="0,0,16,0" Content="{Binding DataContext.RuleEcoText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.RuleEcoTip, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding EcoQos}"/>
+                            <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.RuleAffinityText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.RuleAffinityTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <TextBox Width="90" Margin="0,0,16,0" Text="{Binding Affinity, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DataContext.RuleAffinityTip, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Button Content="{Binding DataContext.RemoveRuleText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                          </WrapPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button HorizontalAlignment="Left" Content="{Binding DataContext.AddRuleText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding AddRuleCommand}"/>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding LibraryHeading}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding ScanText}" Command="{Binding ScanCommand}"/>
+        <ItemsControl ItemsSource="{Binding Found}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="{Binding DataContext.AddText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.AddCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding ExecutablePath}">
+                  <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" ("/><Run Text="{Binding Source, Mode=OneWay}"/><Run Text=")"/>
+                </TextBlock>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding OverlayHeading}"/>
+        <TextBlock Margin="0,4,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding OverlayNote}"/>
+        <Button HorizontalAlignment="Left" Content="{Binding MeasureText}" Command="{Binding MeasureCommand}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding OverlayResult}"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

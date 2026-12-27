@@ -1,0 +1,31 @@
+<Window x:Class="TrueFrame.Views.BatchPreviewWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{Binding Title}" Width="640" Height="560" MinWidth="480" MinHeight="360"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}">
+  <DockPanel Margin="{DynamicResource PagePad}">
+    <StackPanel DockPanel.Dock="Bottom">
+      <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding Skipped}"/>
+      <TextBlock Margin="0,4,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding Note}"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Margin="0,0,8,0" Content="{Binding CancelText}" IsCancel="True" IsDefault="True"/>
+        <Button Content="{Binding ConfirmText}" Click="OnConfirm"/>
+      </StackPanel>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Margin="0,0,0,8" Padding="14" CornerRadius="6" Background="{DynamicResource Card}">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Name}"/>
+                <TextBlock Margin="0,4" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding TradeOff}"/>
+                <TextBlock FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Text="{Binding Operations}"/>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -1,0 +1,47 @@
+<UserControl x:Class="TrueFrame.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding AppearanceHeading}"/>
+        <WrapPanel Margin="0,12,0,12">
+          <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Text="{Binding FontText}"/>
+          <Slider Width="240" Minimum="90" Maximum="150" TickFrequency="10" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Value="{Binding FontScalePercent}" AutomationProperties.Name="{Binding FontText}"/>
+          <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding FontScalePercent, StringFormat={}{0}%}"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,0,0,12">
+          <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Text="{Binding ThemeText}"/>
+          <ComboBox Width="160" ItemsSource="{Binding Themes}" SelectedValuePath="Id" DisplayMemberPath="Label" SelectedValue="{Binding Theme}" AutomationProperties.Name="{Binding ThemeText}"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,0,0,4">
+          <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Text="{Binding LanguageText}"/>
+          <ComboBox Width="160" ItemsSource="{Binding Languages}" SelectedValuePath="Id" DisplayMemberPath="Label" SelectedValue="{Binding Language}" AutomationProperties.Name="{Binding LanguageText}"/>
+        </WrapPanel>
+        <TextBlock Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding LanguageNote}"/>
+        <CheckBox Margin="0,0,0,8" Content="{Binding CompactText}" IsChecked="{Binding CompactDensity}"/>
+        <CheckBox Content="{Binding RememberText}" IsChecked="{Binding RememberWindow}"/>
+        <CheckBox Margin="0,8,0,0" Content="{Binding SimpleModeText}" IsChecked="{Binding SimpleMode}"/>
+        <CheckBox Margin="0,8,0,0" Content="{Binding MinimizeText}" IsChecked="{Binding MinimizeToTray}"/>
+        <CheckBox Margin="0,8,0,0" Content="{Binding StartupText}" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanStartWithWindows}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding StartupNote}"/>
+        <CheckBox Margin="0,8,0,0" Content="{Binding PostGameText}" IsChecked="{Binding PostGameSummary}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding PostGameNote}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SafetyHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding AntiCheat}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding UninstallHeading}"/>
+        <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding UninstallNote}"/>
+        <Button HorizontalAlignment="Left" Content="{Binding BackupsText}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="9"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

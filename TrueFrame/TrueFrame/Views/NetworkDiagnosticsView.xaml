@@ -1,0 +1,37 @@
+<UserControl x:Class="TrueFrame.Views.NetworkDiagnosticsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+  </UserControl.Resources>
+  <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" Background="{DynamicResource Card}"
+          BorderBrush="{DynamicResource Line}" BorderThickness="1">
+    <StackPanel>
+      <TextBlock FontWeight="SemiBold" Text="{Binding Heading}"/>
+      <TextBlock Margin="0,4,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding Note}"/>
+      <TextBlock Margin="0,0,0,4" Text="{Binding TargetLabel}"/>
+      <ComboBox Margin="0,0,0,12" IsEditable="True" ItemsSource="{Binding Targets}"
+                AutomationProperties.Name="{Binding TargetLabel}"
+                Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Margin="0,0,0,4" TextWrapping="Wrap" Text="{Binding WanLabel}"/>
+      <TextBox Margin="0,0,0,12" AutomationProperties.Name="{Binding WanLabel}"
+               Text="{Binding RouterWan, UpdateSourceTrigger=PropertyChanged}"/>
+      <WrapPanel>
+        <Button Content="{Binding PingText}" Command="{Binding PingCommand}"/>
+        <Button Content="{Binding PathText}" Command="{Binding PathCommand}"/>
+        <Button Content="{Binding MtuText}" Command="{Binding MtuCommand}"/>
+        <Button Content="{Binding BufferbloatText}" Command="{Binding BufferbloatCommand}"/>
+        <Button Content="{Binding DnsText}" Command="{Binding DnsCommand}"/>
+        <Button Content="{Binding WifiText}" Command="{Binding WifiCommand}"/>
+        <Button Content="{Binding NatText}" Command="{Binding NatCommand}"/>
+        <Button Content="{Binding HistoryText}" Command="{Binding HistoryCommand}"/>
+        <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}"/>
+      </WrapPanel>
+      <TextBox IsReadOnly="True" MinHeight="90" MaxHeight="300" FontFamily="Consolas" FontSize="12"
+               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+               Text="{Binding Report, Mode=OneWay}"/>
+    </StackPanel>
+  </Border>
+</UserControl>

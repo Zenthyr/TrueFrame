@@ -1,0 +1,54 @@
+<UserControl x:Class="TrueFrame.Views.GpuTuningView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Heading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding Note}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+        <ItemsControl ItemsSource="{Binding Tunes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,12,0,0">
+                <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="{Binding Name}"/>
+                <WrapPanel>
+                  <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.CoreText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBox Width="70" Margin="0,0,16,0" Text="{Binding Core, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext.CoreText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.MemoryText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBox Width="70" Margin="0,0,16,0" Text="{Binding Memory, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext.MemoryText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.VoltageText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBox Width="70" Margin="0,0,16,0" Text="{Binding Voltage, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext.VoltageText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding DataContext.TargetText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <TextBox Width="70" Margin="0,0,16,0" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding DataContext.TargetText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                  <Button Margin="0,0,8,0" Content="{Binding DataContext.SaveText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  <Button Content="{Binding DataContext.ApplyText, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="{Binding DataContext.ApplyTip, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </WrapPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel Margin="0,12,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding KeepText}" Command="{Binding KeepCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding StockText}" Command="{Binding StockCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding CurveText}" Command="{Binding CurveCommand}"/>
+        </WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Assertive"/>
+        <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+          <TextBlock Text="{Binding Curve}"/>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock Margin="0,0,0,8" FontSize="16" FontWeight="SemiBold" Text="{Binding DriverHeading}"/>
+        <WrapPanel>
+          <Button Margin="0,0,8,8" Content="{Binding P0Text}" Command="{Binding P0Command}" ToolTip="{Binding P0Tip}"/>
+          <Button Margin="0,0,8,8" Content="{Binding P0RevertText}" Command="{Binding P0RevertCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding ProfileText}" Command="{Binding ProfileCommand}" ToolTip="{Binding ProfileTip}"/>
+          <Button Margin="0,0,8,8" Content="{Binding ProfileRevertText}" Command="{Binding ProfileRevertCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

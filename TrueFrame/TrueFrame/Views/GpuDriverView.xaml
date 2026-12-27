@@ -1,0 +1,27 @@
+<UserControl x:Class="TrueFrame.Views.GpuDriverView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+    <StackPanel>
+      <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Heading}"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding Note}"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+      <WrapPanel Margin="0,8,0,0">
+        <Button Margin="0,0,8,8" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}"/>
+        <TextBlock VerticalAlignment="Center" Text="{Binding Installer}" TextTrimming="CharacterEllipsis" MaxWidth="420" ToolTip="{Binding Installer}"/>
+      </WrapPanel>
+      <WrapPanel Margin="0,0,0,8">
+        <CheckBox Margin="0,0,16,0" IsChecked="{Binding RemovePhysX}" Content="{Binding PhysXText}" ToolTip="{Binding PhysXTip}" IsEnabled="{Binding CanEdit}"/>
+        <CheckBox Margin="0,0,16,0" IsChecked="{Binding RemoveHdAudio}" Content="{Binding HdAudioText}" ToolTip="{Binding HdAudioTip}" IsEnabled="{Binding CanEdit}"/>
+        <CheckBox Margin="0,0,16,0" IsChecked="{Binding RemoveAnsel}" Content="{Binding AnselText}" ToolTip="{Binding AnselTip}" IsEnabled="{Binding CanEdit}"/>
+      </WrapPanel>
+      <WrapPanel>
+        <Button Margin="0,0,8,8" Content="{Binding PrepareText}" Command="{Binding PrepareCommand}"/>
+        <Button Margin="0,0,8,8" Content="{Binding InstallText}" Command="{Binding InstallCommand}"/>
+        <Button Margin="0,0,8,8" Content="{Binding RollbackText}" Command="{Binding RollbackCommand}"/>
+      </WrapPanel>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Preview}"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Text="{Binding Status}"/>
+    </StackPanel>
+  </Border>
+</UserControl>

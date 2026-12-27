@@ -1,0 +1,57 @@
+<UserControl x:Class="TrueFrame.Views.StorageView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
+    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding AuditHeading}"/>
+        <WrapPanel Margin="0,8,0,0"><Button Margin="0,0,8,8" Content="{Binding AuditText}" Command="{Binding AuditCommand}"/></WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="{Binding Summary}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding CacheHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding CacheNote}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding DriverNotice}"/>
+        <ItemsControl ItemsSource="{Binding Caches}" IsEnabled="{Binding CanEdit}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,4,0,0" ToolTip="{Binding Path, Mode=OneWay}">
+                <CheckBox Content="{Binding Text, Mode=OneWay}" IsChecked="{Binding Selected}" IsEnabled="{Binding CanSelect, Mode=OneWay}"/>
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding BlockedReason, Mode=OneWay}"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding PreviewText}" Command="{Binding PreviewCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding PurgeText}" Command="{Binding PurgeCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding TuneHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding TuneNote}"/>
+        <WrapPanel Margin="0,8,0,8">
+          <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding VolumeText}"/>
+          <ComboBox Width="90" Margin="0,0,16,0" ItemsSource="{Binding Volumes}" SelectedItem="{Binding Volume}" DisplayMemberPath="Root" AutomationProperties.Name="{Binding VolumeText}"/>
+          <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="{Binding SizeText}"/>
+          <TextBox Width="80" Text="{Binding PagefileMb, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding SizeText}"/>
+        </WrapPanel>
+        <WrapPanel>
+          <Button Margin="0,0,8,8" Content="{Binding RetrimText}" Command="{Binding RetrimCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding PagefileText}" Command="{Binding PagefileCommand}" ToolTip="{Binding PagefileTip}"/>
+          <Button Margin="0,0,8,8" Content="{Binding RevertPagefileText}" Command="{Binding RevertPagefileCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding NvmeLockText}" Command="{Binding NvmeLockCommand}" ToolTip="{Binding NvmeLockTip}"/>
+          <Button Margin="0,0,8,8" Content="{Binding RevertLockText}" Command="{Binding RevertLockCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding PermissiveText}" Command="{Binding PermissiveCommand}" ToolTip="{Binding PermissiveTip}"/>
+          <Button Margin="0,0,8,8" Content="{Binding RevertPermissiveText}" Command="{Binding RevertPermissiveCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

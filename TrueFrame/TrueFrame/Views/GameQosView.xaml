@@ -1,0 +1,31 @@
+<UserControl x:Class="TrueFrame.Views.GameQosView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+  </UserControl.Resources>
+  <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" Background="{DynamicResource Card}">
+    <StackPanel>
+      <TextBlock Margin="0,0,0,12" FontWeight="SemiBold" Text="{Binding Heading}"/>
+      <TextBlock Margin="0,0,0,4" Text="{Binding PathLabel}"/>
+      <DockPanel Margin="0,0,0,4">
+        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{Binding BrowseText}" Command="{Binding BrowseCommand}"/>
+        <TextBox Text="{Binding ProgramPath, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="{Binding PathLabel}"/>
+      </DockPanel>
+      <WrapPanel Margin="0,8,0,0">
+        <Button Content="{Binding CheckText}" Command="{Binding CheckCommand}"/>
+        <Button Content="{Binding AddDscpText}" Command="{Binding AddDscpCommand}"/>
+        <Button Content="{Binding RemoveDscpText}" Command="{Binding RemoveDscpCommand}"/>
+        <Button Content="{Binding AddFirewallText}" Command="{Binding AddFirewallCommand}"/>
+        <Button Content="{Binding RemoveFirewallText}" Command="{Binding RemoveFirewallCommand}"/>
+        <Button Content="{Binding ThrottleOnText}" Command="{Binding ThrottleOnCommand}"/>
+        <Button Content="{Binding ThrottleOffText}" Command="{Binding ThrottleOffCommand}"/>
+      </WrapPanel>
+      <TextBlock TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" Text="{Binding Notes}"/>
+    </StackPanel>
+  </Border>
+</UserControl>

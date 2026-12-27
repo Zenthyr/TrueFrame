@@ -1,0 +1,44 @@
+<UserControl x:Class="TrueFrame.Views.DeviceChecksView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+  </UserControl.Resources>
+  <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" Background="{DynamicResource Card}">
+    <StackPanel>
+      <TextBlock Margin="0,0,0,12" FontWeight="SemiBold" Text="{Binding Heading}"/>
+      <StackPanel Visibility="{Binding IsInput, Converter={StaticResource BoolToVisibility}}">
+        <WrapPanel>
+          <Button Content="{Binding PollingText}" Command="{Binding PollingCommand}"/>
+          <Button Content="{Binding UsbText}" Command="{Binding UsbCommand}"/>
+        </WrapPanel>
+        <WrapPanel>
+          <Button Content="{Binding DriftText}" Command="{Binding DriftCommand}"/>
+          <Button Content="{Binding PadRateText}" Command="{Binding PadRateCommand}"/>
+        </WrapPanel>
+        <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding PadNote}"/>
+        <WrapPanel Margin="0,0,0,8">
+          <TextBlock VerticalAlignment="Center" Margin="0,0,4,0" Text="{Binding DpiLabel}"/>
+          <TextBox Width="70" Margin="0,0,12,0" AutomationProperties.Name="{Binding DpiLabel}"
+                   Text="{Binding Dpi, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock VerticalAlignment="Center" Margin="0,0,4,0" Text="{Binding HzLabel}"/>
+          <TextBox Width="70" Margin="0,0,12,0" AutomationProperties.Name="{Binding HzLabel}"
+                   Text="{Binding Hz, UpdateSourceTrigger=PropertyChanged}"/>
+          <TextBlock VerticalAlignment="Center" Margin="0,0,4,0" Text="{Binding SpeedLabel}"/>
+          <TextBox Width="60" Margin="0,0,12,0" AutomationProperties.Name="{Binding SpeedLabel}"
+                   Text="{Binding Speed, UpdateSourceTrigger=PropertyChanged}"/>
+          <Button Content="{Binding SaturationText}" Command="{Binding SaturationCommand}"/>
+        </WrapPanel>
+      </StackPanel>
+      <WrapPanel Visibility="{Binding IsAudio, Converter={StaticResource BoolToVisibility}}">
+        <Button Content="{Binding AudioText}" Command="{Binding AudioCommand}"/>
+        <Button Content="{Binding DisplayText}" Command="{Binding DisplayCommand}"/>
+      </WrapPanel>
+      <TextBox IsReadOnly="True" MinHeight="90" MaxHeight="300" FontFamily="Consolas" FontSize="12"
+               TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Text="{Binding Report, Mode=OneWay}"/>
+    </StackPanel>
+  </Border>
+</UserControl>
