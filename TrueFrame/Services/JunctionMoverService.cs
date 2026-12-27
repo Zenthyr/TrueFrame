@@ -151,6 +151,10 @@ public sealed class JunctionMoverService
 
     private void Demand()
     {
+        // The journal is in the user store, so an elevated process must not take file operations from it.
+        if (_privileges.IsElevated)
+            throw new UnauthorizedAccessException(
+                "Moved folders are handled only without Administrator. Run TrueFrame as a standard user and restore again.");
         var gate = _privileges.Check(writesMachine: false, writesPerUser: true);
         if (!gate.Allowed) throw new UnauthorizedAccessException(gate.Reason);
     }

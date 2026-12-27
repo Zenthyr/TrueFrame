@@ -1,13 +1,13 @@
 # TrueFrame state
-Version: 0.89.3
+Version: 0.89.5
 Spec: v3.5 Final + TrueFrame_Spec_v3.5_Corrections.txt (both in repo)
 SDK: .NET 8
 Units (= Corrections "Step 1"; spec phases 5-7 follow Steps 2-4):
 - [x] P1.1 PrivilegeService
 - [x] P1.2 split backup stores + --restore-all reporting
 - [x] P1.3 asInvoker, TweakEngine gating, relaunch helper (button pending UI)
-Last build: 0.89.2 release run passed; 0.89.3 not compiled
-Next: check 0.89.3 release, then AUDIT-2; Admin mode untested; .NET 10 retarget to plan; src/TrueFrame and TrueFrame.sln are an old copy (decide)
+Last build: 0.89.3 built on Windows; 0.89.4 and 0.89.5 not confirmed
+Next: check 0.89.5 release; Admin mode test (needs admin password); .NET 10 retarget plan
 Step 2:
 - [x] P2.1 model + validation + favorites
 - [x] P2.2 Network, MMCSS
@@ -107,3 +107,7 @@ Verify/Undo plan:
 - [x] FIX-1 reboot mark clears on revert; FIX-2 row state uses backup comparison
 - [x] REL-1 auto pre-release on new version
 - [x] REL-2 single-file release, embedded UI text (unverified; DPC trace in single-file build untested)
+- [x] AUDIT-2 part 1 (restore-all, moved folders, engine configs, shader cache, sensors)
+- [x] FIX-3 elevated process refuses user-store folder journal (unverified)
+- [x] AUDIT-2 part 2 (file trust only; network actions and page refresh not covered)
+- [x] FIX-4 elevated bisect marker in admin store (unverified)

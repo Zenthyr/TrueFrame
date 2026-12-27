@@ -36,6 +36,9 @@ public sealed class RegistryBackupService
     /// <summary>%LocalAppData%\TrueFrame: per-user state. Never trusted for machine-wide writes.</summary>
     public string UserStoreDirectory { get; }
 
+    /// <summary>For recovery markers: an elevated process only trusts the admin-only store.</summary>
+    public string RecoveryDirectory => _privileges.IsElevated ? SystemStoreDirectory : UserStoreDirectory;
+
     public RegistryBackupService(PrivilegeService privileges)
     {
         _privileges = privileges;

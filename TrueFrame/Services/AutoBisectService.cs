@@ -18,7 +18,7 @@ public sealed class AutoBisectService(RegistryBackupService backup, AntiCheatGua
     PresentMonBenchmarkService benchmark)
 {
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(10);
-    private string PendingFile => Path.Combine(backup.UserStoreDirectory, "bisect-pending.txt");
+    private string PendingFile => Path.Combine(backup.RecoveryDirectory, "bisect-pending.txt");
 
     public static IReadOnlyList<TweakDefinition> LoadCandidates()
     {
@@ -34,7 +34,7 @@ public sealed class AutoBisectService(RegistryBackupService backup, AntiCheatGua
     public IReadOnlyList<string> RecoverPending()
     {
         if (!File.Exists(PendingFile)) return Array.Empty<string>();
-        SnapshotPolicy.RejectLinks(backup.UserStoreDirectory, PendingFile);
+        SnapshotPolicy.RejectLinks(backup.RecoveryDirectory, PendingFile);
         var errors = backup.Revert(File.ReadAllText(PendingFile).Trim());
         if (errors.Count == 0) File.Delete(PendingFile);
         return errors;
@@ -65,7 +65,7 @@ public sealed class AutoBisectService(RegistryBackupService backup, AntiCheatGua
             {
                 progress?.Report($"{tweak.Id}: baseline. Keep the same game scene.");
                 var before = await MeasureAsync(presentMonPath, processName, seconds, runs, token).ConfigureAwait(false);
-                SnapshotPolicy.RejectLinks(backup.UserStoreDirectory, PendingFile);
+                SnapshotPolicy.RejectLinks(backup.RecoveryDirectory, PendingFile);
                 File.WriteAllText(PendingFile, tweak.Id);
                 backup.Apply(tweak, guard.SafeMode);
                 applied = true;
