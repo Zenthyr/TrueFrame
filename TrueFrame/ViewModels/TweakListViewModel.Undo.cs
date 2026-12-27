@@ -63,7 +63,7 @@ public sealed partial class TweakListViewModel
         {
             var tweak = engine.Tweaks.FirstOrDefault(t => t.Id == item.Id);
             if (!item.Success) lines.Add($"{(tweak is null ? item.Id : text[tweak.NameKey])}: {item.Message}");
-            else if (tweak?.RequiresReboot == true) _rebootPending.Add(item.Id);
+            else if (tweak?.RequiresReboot == true) ToggleRebootPending(item.Id);
         }
         lines.AddRange(result.Errors);
         BatchStatus = string.Join(Environment.NewLine, lines);

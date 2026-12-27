@@ -1,13 +1,13 @@
 # TrueFrame state
-Version: 0.89.0
+Version: 0.89.1
 Spec: v3.5 Final + TrueFrame_Spec_v3.5_Corrections.txt (both in repo)
 SDK: .NET 8
 Units (= Corrections "Step 1"; spec phases 5-7 follow Steps 2-4):
 - [x] P1.1 PrivilegeService
 - [x] P1.2 split backup stores + --restore-all reporting
 - [x] P1.3 asInvoker, TweakEngine gating, relaunch helper (button pending UI)
-Last build: 0.89.0 partial Linux type-check (stand-ins for toolkit, WPF-UI, XAML code-behind; Dpc/Spike services excluded); no Windows build
-Next: GitHub Windows build (Verify/Undo plan complete)
+Last build: 0.89.0 passed GitHub Windows build and Standard User smoke test; 0.89.1 not compiled yet
+Next: push 0.89.1, check CI, then AUDIT-2 (remaining pages and services); Admin mode untested; .NET 10 retarget to plan
 Step 2:
 - [x] P2.1 model + validation + favorites
 - [x] P2.2 Network, MMCSS
@@ -104,4 +104,4 @@ Verify/Undo plan:
 - [x] V1.2 Verify button + Ctrl+K command (unverified)
 - [x] V2.1 undo journal (unverified)
 - [x] V2.2 Ctrl+Z + history list (unverified)
-Open: GetState still reports BCD and scheduled-task tweaks as applied without reading them.
+- [x] FIX-1 reboot mark clears on revert; FIX-2 row state uses backup comparison (unverified)

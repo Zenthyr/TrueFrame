@@ -49,7 +49,7 @@ public sealed partial class TweakListViewModel
         BatchStatus = text["ui.tweaks.applying"] + "…";
         var batch = await LockedAsync(() => engine.ApplyAsync(items.Select(i => i.Id)));
         foreach (var result in batch.Results.Where(r => r.Success))
-            if (engine.Tweaks.First(t => t.Id == result.Id).RequiresReboot) _rebootPending.Add(result.Id);
+            if (engine.Tweaks.First(t => t.Id == result.Id).RequiresReboot) ToggleRebootPending(result.Id);
         var failed = batch.Results.Where(r => !r.Success)
             .Select(r => items.First(i => i.Id == r.Id).Name + ": " + r.Message).ToList();
         var summary = $"{text["ui.batch.applied"]} {batch.Results.Count - failed.Count}/{batch.Results.Count}.";
@@ -102,7 +102,11 @@ public sealed partial class TweakListViewModel
         {
             var reboot = await Task.Run(SnapshotsNeedingReboot); // read before they are removed
             var result = await restore();
-            _rebootPending.UnionWith(reboot);
+            var left = await Task.Run(() => SnapshotsNeedingReboot());
+            // A tweak that still has saved state was not fully restored, so it stays marked.
+            foreach (var id in reboot)
+                if (left.Contains(id)) _rebootPending.Add(id);
+                else ToggleRebootPending(id);
             return result;
         });
         BatchStatus = errors.Count == 0 ? text["ui.batch.restored"]

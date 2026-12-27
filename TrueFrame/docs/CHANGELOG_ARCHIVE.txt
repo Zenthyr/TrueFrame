@@ -1,3 +1,6 @@
+0.85.1 - 2026-12-27 - compile fix
+- OverviewViewModel used the wrong ReportRow type. Partial type-check only.
+
 0.85.0 - 2026-12-27 - P6.4.4.2
 - Session GPU temperature and quiet post-game tray notice. Not compiled.
 

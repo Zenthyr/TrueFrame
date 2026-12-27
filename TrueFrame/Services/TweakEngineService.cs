@@ -142,7 +142,7 @@ public sealed partial class TweakEngineService
     /// <summary>Whether a saved pre-change state exists, so there is something to revert.</summary>
     public bool HasSnapshot(string id) => _backup.GetEntries().Any(e => e.Owners.Contains(id));
 
-    /// <summary>Drift is checked for registry and service values only.</summary>
+    /// <summary>Compares live values the same way Verify does.</summary>
     public TweakState GetState(string id)
     {
         var tweak = Find(id);
@@ -151,34 +151,10 @@ public sealed partial class TweakEngineService
         var ops = Expand(tweak);
         if (ops.Count == 0) return TweakState.Unavailable;
         if (!_backup.GetEntries().Any(e => e.Owners.Contains(id))) return TweakState.NotApplied;
-        return ops.All(Matches) ? TweakState.Applied : TweakState.Drifted;
+        return ops.All(_backup.Matches) ? TweakState.Applied : TweakState.Drifted;
     }
 
     private TweakDefinition Find(string id) => Tweaks.First(t => t.Id == id);
-
-    private static bool Matches(TweakOperation op)
-    {
-        if (op.Type is OperationType.BcdEdit or OperationType.ScheduledTask) return true;
-        if (op.Type == OperationType.UserRight) return UserRightNative.Has(op.Path) == op.Value.GetBoolean();
-        if (op.Type == OperationType.GroupMember)
-            return GroupMemberNative.IsMember(op.Path, op.Name) == op.Value.GetBoolean();
-        if (op.Type == OperationType.AudioSetting)
-            return AudioNative.Read(op.Path, op.Name) == op.Value.GetString();
-        if (op.Type == OperationType.NetSetting)
-            return NetSettingNative.Read(op.Path, op.Name).Equals(op.Value.GetString(), StringComparison.OrdinalIgnoreCase);
-        if (op.Type == OperationType.PowerSetting) return PowerPlanNative.ReadAc(op.Path) == op.Value.GetUInt32();
-        bool service = op.Type == OperationType.Service;
-        var path = service ? @"HKLM\" + Ccs + @"Services\" + op.Path : op.Path;
-        var parts = path.Split('\\', 2);
-        var hive = parts[0] == "HKCU" ? RegistryHive.CurrentUser : RegistryHive.LocalMachine;
-        using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
-        using var key = root.OpenSubKey(parts[1]);
-        var actual = key?.GetValue(service ? "Start" : op.Name);
-        if (actual is null) return false;
-        return actual is int number
-            ? number == unchecked((int)op.Value.GetInt64())
-            : actual.ToString() == op.Value.ToString();
-    }
 
     private static List<TweakOperation> Expand(TweakDefinition tweak)
     {

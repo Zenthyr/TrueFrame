@@ -35,7 +35,8 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
     private bool _needsAdmin;
     private string _pageId = "";
     private string _status = "";
-    private readonly HashSet<string> _rebootPending = []; // this run of the app only
+    // Reboot tweaks changed an odd number of times in this run, so they differ from what was loaded.
+    private readonly HashSet<string> _rebootPending = [];
     private AsyncRelayCommand<TweakRow>? _runCommand;
 
     private TweakRow? _selected;
@@ -142,7 +143,7 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
             finally { _reading.Release(); }
             if (result.Success && tweak.RequiresReboot)
             {
-                _rebootPending.Add(row.Id);
+                ToggleRebootPending(row.Id);
                 OnPropertyChanged(nameof(RebootText));
             }
             outcome = row.Name + ": " + result.Message;
@@ -156,6 +157,12 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
         if (page != _pageId) return;
         await LoadAsync(page);
         if (page == _pageId) Status = outcome;
+    }
+
+    /// <summary>Call after a successful apply or revert. A change that was undone needs no reboot.</summary>
+    private void ToggleRebootPending(string id)
+    {
+        if (!_rebootPending.Remove(id)) _rebootPending.Add(id);
     }
 
     private (IReadOnlyList<TweakRow>, bool) Read(string[] categories)
