@@ -22,6 +22,17 @@ public partial class App
                 or System.Windows.Controls.PasswordBox || shell.IsBusy) return;
             shell.TweakList.UndoCommand.Execute(null);
         }), Key.Z, ModifierKeys.Control));
+        window.InputBindings.Add(new KeyBinding(new RelayCommand(() =>
+        {
+            // A focused text field keeps Ctrl+Y for its own text.
+            if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase
+                or System.Windows.Controls.PasswordBox || shell.IsBusy) return;
+            shell.TweakList.RedoCommand.Execute(null);
+        }), Key.Y, ModifierKeys.Control));
+        shell.TweakList.RunningGames = _runtime.RunningGames;
+        shell.TweakList.AskReboot = (message, canWait) =>
+            Views.RebootPromptWindow.Ask(window, message, canWait, key => text[key]);
+        shell.TweakList.ProfilesImported = _runtime.ReloadProfiles;
         _runtime.RegisterPanicHotkey(problems => ReportPanic(problems, text));
     }
 
@@ -47,10 +58,14 @@ public partial class App
         });
         Add(tweaks.ApplySafeText, !shell.IsBusy && tweaks.ApplySafeCommand.CanExecute(null),
             () => tweaks.ApplySafeCommand.Execute(null));
+        Add(tweaks.ApplyRecommendedText, !shell.IsBusy && tweaks.ApplyRecommendedCommand.CanExecute(null),
+            () => tweaks.ApplyRecommendedCommand.Execute(null));
         Add(tweaks.VerifyText, !shell.IsBusy && tweaks.VerifyCommand.CanExecute(null),
             () => tweaks.VerifyCommand.Execute(null));
         Add(text["ui.undo.palette"], !shell.IsBusy && tweaks.UndoCommand.CanExecute(null),
             () => tweaks.UndoCommand.Execute(null), "Ctrl+Z");
+        Add(text["ui.redo.palette"], !shell.IsBusy && tweaks.RedoCommand.CanExecute(null),
+            () => tweaks.RedoCommand.Execute(null), "Ctrl+Y");
         Add(tweaks.RestoreAllText, !shell.IsBusy && tweaks.RestoreAllCommand.CanExecute(null),
             () => tweaks.RestoreAllCommand.Execute(null));
         Add(text["palette.panic"], true, () => ReportPanic(_runtime.Panic(), text), "Ctrl+Shift+F12");

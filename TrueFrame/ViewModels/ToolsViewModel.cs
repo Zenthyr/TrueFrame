@@ -13,14 +13,20 @@ public sealed class ToolsViewModel : ObservableObject
     private readonly UiText _text;
     private string _status = "";
 
-    public ToolsViewModel(string logDirectory, UiText text)
+    public ToolsViewModel(string logDirectory, UiText text, PrivilegeService privileges, Func<string?> relaunch)
     {
+        Iso = new IsoBuilderViewModel(privileges, text, relaunch);
+        ToggleIsoCommand = new RelayCommand(() => IsoOpen = !IsoOpen);
         _logDirectory = logDirectory;
         _text = text;
         LogsCommand = new RelayCommand(OpenLogs);
         LinkCommand = new RelayCommand<string>(Open);
     }
 
+    private bool _isoOpen;
+    public IsoBuilderViewModel Iso { get; }
+    public bool IsoOpen { get => _isoOpen; set => SetProperty(ref _isoOpen, value); }
+    public IRelayCommand ToggleIsoCommand { get; }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public IRelayCommand LogsCommand { get; }
     public IRelayCommand<string> LinkCommand { get; }

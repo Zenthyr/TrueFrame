@@ -1,0 +1,51 @@
+<UserControl x:Class="TrueFrame.Views.CompareView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Margin="0,8,0,0">
+    <StackPanel.Style>
+      <Style TargetType="StackPanel">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding HasRows}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </StackPanel.Style>
+    <Grid>
+      <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" Margin="0,0,8,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding MetricHeading}"/>
+      <TextBlock Grid.Column="1" Margin="0,0,8,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding BeforeHeading}"/>
+      <TextBlock Grid.Column="2" Margin="0,0,8,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding AfterHeading}"/>
+      <TextBlock Grid.Column="3" Margin="0,0,8,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding ChangeHeading}"/>
+      <TextBlock Grid.Column="4" Margin="0,0,8,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding ResultHeading}"/>
+    </Grid>
+    <ItemsControl ItemsSource="{Binding Lines}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,4,0,0" AutomationProperties.Name="{Binding AccessibleText}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Margin="0,0,8,0" TextWrapping="Wrap" Text="{Binding Label}"/>
+            <TextBlock Grid.Column="1" Margin="0,0,8,0" TextWrapping="Wrap" Text="{Binding Before}"/>
+            <TextBlock Grid.Column="2" Margin="0,0,8,0" TextWrapping="Wrap" Text="{Binding After}"/>
+            <TextBlock Grid.Column="3" Margin="0,0,8,0" Text="{Binding Delta}"/>
+            <TextBlock Grid.Column="4" TextWrapping="Wrap">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Outcome}" Value="Better"><Setter Property="Foreground" Value="{DynamicResource Safe}"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Outcome}" Value="Worse"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+              <Run Text="{Binding Mark, Mode=OneWay}"/> <Run Text="{Binding OutcomeText, Mode=OneWay}"/>
+            </TextBlock>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

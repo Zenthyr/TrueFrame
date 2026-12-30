@@ -16,6 +16,8 @@ public sealed class JunctionMoverService
 {
     private const string Container = "TrueFrameMoved", OldSuffix = ".tf-old", RestoreSuffix = ".tf-restore";
     private static readonly string[] Blocked = ["Riot Vanguard", "Riot Games", "EasyAntiCheat", "BattlEye", "FACEIT", "WindowsApps"];
+    // One move or revert at a time, so Restore All cannot rewrite the journal during a move.
+    private static readonly object Gate = new();
     private readonly string _directory, _journal;
     private readonly PrivilegeService _privileges;
 
@@ -32,6 +34,11 @@ public sealed class JunctionMoverService
         : [];
 
     public MovedFolder Move(string source, string destinationRoot, CancellationToken token = default)
+    {
+        lock (Gate) return MoveLocked(source, destinationRoot, token);
+    }
+
+    private MovedFolder MoveLocked(string source, string destinationRoot, CancellationToken token)
     {
         Demand();
         source = Normalize(source);
@@ -77,6 +84,11 @@ public sealed class JunctionMoverService
     }
 
     public void Revert(string id)
+    {
+        lock (Gate) RevertLocked(id);
+    }
+
+    private void RevertLocked(string id)
     {
         Demand();
         var entry = List().FirstOrDefault(m => m.Id == id);

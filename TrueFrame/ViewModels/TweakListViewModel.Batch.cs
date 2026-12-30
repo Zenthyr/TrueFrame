@@ -10,10 +10,10 @@ public sealed record BatchItem(string Id, string Name, string TradeOff, string O
 public sealed record BatchPreview(string Title, IReadOnlyList<BatchItem> Items, string Skipped, string Note,
     string ConfirmText, string CancelText);
 
-/// <summary>Window-wide actions: Apply All Safe, Verify and Restore All Stock.</summary>
+/// <summary>Window-wide actions: Apply All Safe and Recommended, Verify and Restore All Stock.</summary>
 public sealed partial class TweakListViewModel
 {
-    private AsyncRelayCommand? _applySafe, _restoreAll, _verify;
+    private AsyncRelayCommand? _applySafe, _applyRecommended, _restoreAll, _verify;
     private string _batchStatus = "";
     private bool _batchRunning;
 
@@ -23,6 +23,8 @@ public sealed partial class TweakListViewModel
     public Func<Task<List<string>>>? RestoreEverything { get; set; }
 
     public IAsyncRelayCommand ApplySafeCommand => _applySafe ??= new(ApplySafeAsync);
+    public IAsyncRelayCommand ApplyRecommendedCommand => _applyRecommended ??= new(ApplyRecommendedAsync);
+    public string ApplyRecommendedText => text["ui.batch.apply_recommended"];
     public IAsyncRelayCommand RestoreAllCommand => _restoreAll ??= new(RestoreAllAsync);
     public IAsyncRelayCommand VerifyCommand => _verify ??= new(VerifyActiveAsync);
     public string VerifyText => text["ui.batch.verify"];
@@ -31,16 +33,27 @@ public sealed partial class TweakListViewModel
     public string BatchStatus { get => _batchStatus; private set => SetProperty(ref _batchStatus, value); }
     public bool IsBusy => _batchRunning || RunCommand.IsRunning;
 
-    private Task ApplySafeAsync() => RunBatchAsync(async () =>
+    private Task ApplySafeAsync() =>
+        ApplyPlanAsync("ui.batch.apply_safe", "ui.batch.note", t => t.Risk == RiskLevel.Safe);
+
+    private Task ApplyRecommendedAsync()
+    {
+        bool battery = RecommendedPreset.HasBattery();
+        return ApplyPlanAsync("ui.batch.apply_recommended", "ui.batch.note_recommended",
+            t => RecommendedPreset.Includes(t, battery));
+    }
+
+    private Task ApplyPlanAsync(string titleKey, string noteKey, Func<TweakDefinition, bool> include) =>
+        RunBatchAsync(async () =>
     {
         BatchStatus = text["ui.tweaks.loading"];
-        var (engine, items, skipped) = await LockedAsync(() => Task.Run(Plan));
+        var (engine, items, skipped) = await LockedAsync(() => Task.Run(() => Plan(include)));
         if (items.Count == 0)
         {
             BatchStatus = text["ui.batch.nothing"] + " " + skipped;
             return;
         }
-        if (!ConfirmBatch(new(text["ui.batch.apply_safe"], items, skipped, text["ui.batch.note"],
+        if (!ConfirmBatch(new(text[titleKey], items, skipped, text[noteKey],
                 $"{text["ui.tweaks.apply"]} ({items.Count})", text["ui.batch.cancel"])))
         {
             BatchStatus = "";
@@ -107,6 +120,7 @@ public sealed partial class TweakListViewModel
             foreach (var id in reboot)
                 if (left.Contains(id)) _rebootPending.Add(id);
                 else ToggleRebootPending(id);
+            _engine?.SaveRebootQueue(_rebootPending);
             return result;
         });
         BatchStatus = errors.Count == 0 ? text["ui.batch.restored"]
@@ -117,14 +131,16 @@ public sealed partial class TweakListViewModel
     {
         if (IsBusy) return;
         _batchRunning = true;
+        _queuedNow.Clear();
         try { await action(); }
         catch (Exception ex) { BatchStatus = text["ui.batch.failed"] + " " + ex.Message; }
         finally
         {
             _batchRunning = false;
-            OnPropertyChanged(nameof(RebootText));
+            NotifyReboot();
             await LoadAsync(_pageId);
             BatchFinished?.Invoke();
+            if (_queuedNow.Count > 0) AskRestart(); // one prompt for the whole batch; No means later
         }
     }
 
@@ -149,15 +165,15 @@ public sealed partial class TweakListViewModel
         }
     }
 
-    /// <summary>Picks Safe tweaks that are allowed here and not yet applied by TrueFrame.</summary>
-    private (TweakEngineService, List<BatchItem>, string) Plan()
+    /// <summary>Picks included tweaks that are allowed here and not yet applied by TrueFrame.</summary>
+    private (TweakEngineService, List<BatchItem>, string) Plan(Func<TweakDefinition, bool> include)
     {
         var engine = _engine ??= createEngine();
         bool safeMode = new AntiCheatGuardService().SafeMode;
         var items = new List<BatchItem>();
         var skipped = new Dictionary<string, int>();
         void Skip(string key) => skipped[key] = skipped.GetValueOrDefault(key) + 1;
-        foreach (var tweak in engine.Tweaks.Where(t => t.Risk == RiskLevel.Safe))
+        foreach (var tweak in engine.Tweaks.Where(include))
         {
             try
             {

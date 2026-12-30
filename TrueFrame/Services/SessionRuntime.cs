@@ -51,6 +51,7 @@ public sealed partial class SessionRuntime
     public void ReleaseInstance()
     {
         StopListening();
+        _displayLayouts?.Dispose(); // reverts an unconfirmed layout
         DisposePanicHotkey(); // a successor must be able to register it
         _instance?.ReleaseMutex();
         _instance?.Dispose();
@@ -164,6 +165,10 @@ public sealed partial class SessionRuntime
         {
             foreach (var message in Rules.Restore().Messages) Log(message);
         });
+        TryRun("Alert silence recovery", () =>
+        {
+            foreach (var message in CreateAlertSilence().Stop()) Log(message);
+        });
         TryRun("CPU idle recovery", () =>
         {
             foreach (var message in new IdleStateService(Backup, Privileges).Restore()) Log(message);
@@ -171,6 +176,12 @@ public sealed partial class SessionRuntime
         var nvidia = Nvidia;
         Watchdog = new CrashWatchdogService(Backup.SystemStoreDirectory, resetGpuOffsets: () => Task.Run(nvidia.ResetClocks));
         nvidia.BeforeOverclock = Watchdog.Arm;
+    }
+
+    private AlertSilenceService CreateAlertSilence()
+    {
+        var settings = new AppSettingsStore(Backup.UserStoreDirectory, Privileges);
+        return new(Backup, Privileges, new AntiCheatGuardService(), () => settings.Load(out _).AlertSilence);
     }
 
     /// <summary>Returns a notice for the user, or null.</summary>
@@ -184,14 +195,20 @@ public sealed partial class SessionRuntime
         }
     }
 
+    /// <summary>A boosted game that is running now, or null.</summary>
+    public string? RunningGame => _watcher?.Session.Games.FirstOrDefault();
+
     public void StartWatcher()
     {
-        _timer = new TimerAndStandbyRamService();
+        _timer = new TimerAndStandbyRamService
+        {
+            ThresholdMb = new AppSettingsStore(Backup.UserStoreDirectory, Privileges).Load(out _).Alerts.RamPurgeMb,
+        };
         bool vibrance = Privileges.CanWritePerUser
             && File.Exists(Path.Combine(Environment.SystemDirectory, "nvapi64.dll"));
         _watcher = new GameWatcherService(_timer, vibrance ? Nvidia : null,
             new ProfileStoreService(Backup.UserStoreDirectory, Privileges), Rules,
-            idle: new IdleStateService(Backup, Privileges), summary: Sessions);
+            idle: new IdleStateService(Backup, Privileges), summary: Sessions, silence: CreateAlertSilence());
         _watcher.Warning += Log;
         TryRun("Game watcher start", _watcher.Start);
     }

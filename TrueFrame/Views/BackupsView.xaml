@@ -1,6 +1,7 @@
 <UserControl x:Class="TrueFrame.Views.BackupsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="clr-namespace:TrueFrame.Views">
   <StackPanel>
     <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding LockReason}"/>
     <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
@@ -8,17 +9,57 @@
       <Button Margin="0,0,8,8" Content="{Binding RestoreAllText}" Command="{Binding RestoreAllCommand}"/>
       <Button Margin="0,0,8,8" Content="{Binding PointText}" Command="{Binding PointCommand}"/>
       <Button Margin="0,0,8,8" Content="{Binding RefreshText}" Command="{Binding RefreshCommand}"/>
+      <Button Margin="0,0,8,8" Content="{Binding ExportText}" Command="{Binding ExportCommand}"/>
+      <Button Margin="0,0,8,8" Content="{Binding ImportText}" Command="{Binding ImportCommand}"/>
+      <Button Margin="0,0,8,8" Content="{Binding RecoveryText}" Command="{Binding RecoveryCommand}"/>
     </WrapPanel>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding CompareHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding CompareNote}"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding CompareWithPcText}" Command="{Binding CompareWithPcCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding CompareFilesText}" Command="{Binding CompareFilesCommand}"/>
+        </WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="{Binding CompareSummary}" AutomationProperties.LiveSetting="Polite"/>
+        <views:CompareView DataContext="{Binding CompareTable}"/>
+      </StackPanel>
+    </Border>
     <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
       <StackPanel>
         <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding HistoryHeading}"/>
         <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding HistoryNote}"/>
         <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding HistoryMessage}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding RedoText}" Command="{Binding RedoCommand}" ToolTip="Ctrl+Y"/>
         <ItemsControl ItemsSource="{Binding History}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <DockPanel Margin="0,8,0,0">
                 <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="{Binding DataContext.UndoText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                <Expander Margin="0,0,12,0" Header="{Binding Title}">
+                  <TextBlock TextWrapping="Wrap" Text="{Binding Detail}"/>
+                </Expander>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding BookmarkHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding BookmarkNote}"/>
+        <DockPanel Margin="0,8,0,0">
+          <Button DockPanel.Dock="Right" Content="{Binding BookmarkSaveText}" Command="{Binding SaveBookmarkCommand}"/>
+          <TextBox Margin="0,0,12,0" MaxLength="60" VerticalContentAlignment="Center" AutomationProperties.Name="{Binding BookmarkNameLabel}" ToolTip="{Binding BookmarkNameLabel}" Text="{Binding BookmarkName, UpdateSourceTrigger=PropertyChanged}"/>
+        </DockPanel>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding BookmarkMessage}"/>
+        <ItemsControl ItemsSource="{Binding Bookmarks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Content="{Binding DataContext.BookmarkDeleteText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.DeleteBookmarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Margin="0,0,8,0" Content="{Binding DataContext.BookmarkRestoreText, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.RestoreBookmarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                 <Expander Margin="0,0,12,0" Header="{Binding Title}">
                   <TextBlock TextWrapping="Wrap" Text="{Binding Detail}"/>
                 </Expander>

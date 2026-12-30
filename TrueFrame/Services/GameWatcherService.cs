@@ -12,7 +12,7 @@ namespace TrueFrame.Services;
 public sealed class GameWatcherService(TimerAndStandbyRamService timer, NvApiService? nvidia = null,
     ProfileStoreService? profileStore = null, ProcessRuleService? rules = null,
     IProcessAccess? processes = null, IdleStateService? idle = null,
-    SessionSummaryService? summary = null) : IDisposable
+    SessionSummaryService? summary = null, AlertSilenceService? silence = null) : IDisposable
 {
     private static readonly string[] Shell = { "explorer", "SearchHost", "StartMenuExperienceHost", "WidgetService" };
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
@@ -31,6 +31,14 @@ public sealed class GameWatcherService(TimerAndStandbyRamService timer, NvApiSer
         get
         {
             lock (_gate) return (_running.Values.Distinct().ToList(), _running.Count == 0 ? null : _since);
+        }
+    }
+
+    public bool IsWatching
+    {
+        get
+        {
+            lock (_gate) return _active;
         }
     }
 
@@ -152,6 +160,11 @@ public sealed class GameWatcherService(TimerAndStandbyRamService timer, NvApiSer
         if (_running.Count == 1) _since = DateTimeOffset.Now;
         if (_running.Count == 1) Step(id, "timer", timer.Start);
         if (_running.Count == 1) Step(id, "session data", () => summary?.Begin(profile.ProcessName));
+        if (_running.Count == 1 && silence is not null)
+            Step(id, "alert silence", () =>
+            {
+                foreach (var note in silence.Start()) Warning?.Invoke(note);
+            });
         if (nvidia is not null && profile.Vibrance > 0)
             Step(id, "vibrance", () => nvidia.SetVibrance(profile.Vibrance));
         // Suspend counts add up, so suspend once however many games start.
@@ -217,6 +230,12 @@ public sealed class GameWatcherService(TimerAndStandbyRamService timer, NvApiSer
         try { summary?.End(); }
         catch (Exception ex) { Warning?.Invoke($"Could not save session data: {ex.Message}"); }
         RestoreIdleStates();
+        try
+        {
+            if (silence is not null)
+                foreach (var error in silence.Stop()) Warning?.Invoke(error);
+        }
+        catch (Exception ex) { Warning?.Invoke($"Could not restore alerts: {ex.Message}"); }
         try { nvidia?.RestoreVibrance(); }
         catch (Exception ex) { Warning?.Invoke($"Could not restore vibrance: {ex.Message}"); }
         try { if (rules is not null) Report(rules.Restore()); }

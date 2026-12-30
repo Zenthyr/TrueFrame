@@ -137,7 +137,13 @@ public sealed partial class TweakEngineService
         return new(id, errors.Count == 0, errors.Count == 0 ? "Reverted." : string.Join("; ", errors));
     }
 
-    public List<string> RevertAll() => _backup.RestoreAll();
+    public List<string> RevertAll()
+    {
+        var errors = _backup.RestoreAll();
+        try { _journal.ClearRedo(); }
+        catch (Exception ex) { errors.Add("Redo history: " + ex.Message); }
+        return errors;
+    }
 
     /// <summary>Whether a saved pre-change state exists, so there is something to revert.</summary>
     public bool HasSnapshot(string id) => _backup.GetEntries().Any(e => e.Owners.Contains(id));

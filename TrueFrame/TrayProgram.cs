@@ -40,6 +40,7 @@ internal sealed class TrayProgram : ITrayShell
             _runtime.Initialize();
             _runtime.RecoverBisect();
             _runtime.RecoverSession();
+            _runtime.RecoverDisplayLayout();
             using var tray = new TrayController(_runtime, UiText.Load(), this); // before the slower steps
             _runtime.ListenForSecondLaunch(tray.Signal);
             _runtime.StartWatcher();

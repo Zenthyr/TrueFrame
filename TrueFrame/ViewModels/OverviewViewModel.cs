@@ -61,8 +61,16 @@ public sealed class OverviewViewModel : ObservableObject
     public string ChecksLabel => _text["ui.overview.checks"];
     public string OpenText => _text["ui.overview.open"];
 
+    /// <summary>A running game, so heavy checks can stay out of its way.</summary>
+    public Func<string?> RunningGame { get; set; } = () => null;
+
     private async Task RunAsync()
     {
+        if (RunningGame() is { } running)
+        {
+            Status = string.Format(_text["ui.game.paused"], running);
+            return;
+        }
         SetBusy(true);
         Status = _text["ui.overview.running"];
         Score = "—";
@@ -177,8 +185,15 @@ public sealed class OverviewViewModel : ObservableObject
         Status = _text["ui.overview.bufferbloat.running"];
         try
         {
-            var report = await new BufferbloatService(new PingAndPacketLossMonitor()).RunAsync(token);
-            double added = Math.Max(report.Download.AddedMs, report.Upload.AddedMs);
+            using var source = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var test = new BufferbloatService(new PingAndPacketLossMonitor());
+            var (game, report) = await GameGuard.MeasureAsync(RunningGame, source, t => test.RunAsync(t));
+            if (game is not null)
+            {
+                Status = string.Format(_text["ui.game.paused"], game);
+                return;
+            }
+            double added = Math.Max(report!.Download.AddedMs, report.Upload.AddedMs);
             var check = new ReadyCheck("Bufferbloat",
                 added < 30 ? CheckStatus.Pass : added < 100 ? CheckStatus.Warn : CheckStatus.Fail,
                 $"Grade {report.Grade}: {added:0} ms added under load.");

@@ -1,2 +1,14 @@
-## 0.1.0
-- Initial TrueFrame repo scaffold, CI/CD, and safety automation.
+0.137.1 (2026-12-30)
+- Build fix: Services.ProfileRow renamed to ProfileCompareRow (clashed with ViewModels.ProfileRow). Not compiled.
+
+0.137.0 (2026-12-30)
+- G14.3.2: 30-second spotlight tour after first-run setup, with Reset tour in Settings. Not compiled.
+
+0.136.0 (2026-12-30)
+- G14.3.1: tour steps, timing and strings. No overlay yet.
+
+0.135.0 (2026-12-30)
+- G14.2.2: chooser for a dropped .exe (game profile, FSO, Defender check, game QoS). Not compiled.
+
+0.134.0 (2026-12-30)
+- G14.2.1: fullscreen optimizations changes join Ctrl+Z (undo only). No UI yet; not compiled.

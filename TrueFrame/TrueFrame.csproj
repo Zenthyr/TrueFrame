@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>0.89.5</Version>
+    <Version>0.137.1</Version>
     <StartupObject>TrueFrame.Program</StartupObject>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <PlatformTarget>x64</PlatformTarget>
     <!-- Drops framework language folders; the app's own text is embedded below. -->
@@ -23,5 +23,9 @@
   <ItemGroup>
     <EmbeddedResource Include="tweaks.json" LogicalName="tweaks.json" />
     <EmbeddedResource Include="Localization\*.json" LogicalName="Localization.%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+  <!-- The update check asks this repository. GitHub Actions sets the variable; local builds have none. -->
+  <ItemGroup Condition="'$(GITHUB_REPOSITORY)' != ''">
+    <AssemblyMetadata Include="UpdateRepository" Value="$(GITHUB_REPOSITORY)" />
   </ItemGroup>
 </Project>

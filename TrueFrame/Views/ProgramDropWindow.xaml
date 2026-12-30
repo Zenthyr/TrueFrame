@@ -1,0 +1,28 @@
+<Window x:Class="TrueFrame.Views.ProgramDropWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{Binding Title, Mode=OneWay}" Width="560" Height="560" MinWidth="480" MinHeight="360"
+    WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}">
+  <DockPanel Margin="{DynamicResource PagePad}">
+    <Button DockPanel.Dock="Bottom" Margin="0,12,0,0" HorizontalAlignment="Right" Content="{Binding CloseText}" IsCancel="True"/>
+    <TextBlock DockPanel.Dock="Bottom" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding ProfileNote, Mode=OneWay}"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding CreateProfileText}" Command="{Binding CreateProfileCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding RemoveProfileText}" Command="{Binding RemoveProfileCommand}"/>
+        </WrapPanel>
+        <TextBlock Margin="0,16,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding FsoName, Mode=OneWay}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding FsoImproves, Mode=OneWay}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding FsoTradeOff, Mode=OneWay}"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding DisableFsoText}" Command="{Binding DisableFsoCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding RestoreFsoText}" Command="{Binding RestoreFsoCommand}"/>
+        </WrapPanel>
+        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Text="{Binding Defender}"/>
+        <Button Margin="0,16,0,0" HorizontalAlignment="Left" Content="{Binding QosText}" Click="OnQos"/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

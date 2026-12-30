@@ -44,6 +44,9 @@ public sealed class StorageViewModel : ObservableObject
         _library = new GameLibraryService(new ProfileStoreService(backup.UserStoreDirectory, privileges));
         _pagefileMb = StorageTuningService.RecommendedPagefileMb().ToString();
 
+        Mover = new FolderMoverViewModel(new JunctionMoverService(backup.UserStoreDirectory, privileges),
+            privileges, text, Confirm);
+
         AuditCommand = new AsyncRelayCommand(AuditAsync, () => !_busy);
         PreviewCommand = new AsyncRelayCommand(PreviewAsync, () => !_busy);
         PurgeCommand = new AsyncRelayCommand(PurgeAsync, () => !_busy && Caches.Count > 0);
@@ -56,6 +59,7 @@ public sealed class StorageViewModel : ObservableObject
         RevertPermissiveCommand = Revert(StorageTuningPlan.NoppmeId);
     }
 
+    public FolderMoverViewModel Mover { get; }
     public bool IsBusy => _busy;
     public bool CanEdit => !_busy;
     private bool CanWrite => _privileges.CanWriteMachine;

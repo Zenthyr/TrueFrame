@@ -33,8 +33,14 @@ public sealed partial class TweakListViewModel
     }));
 
     private string Names(TweakEngineService engine, UndoBatch batch) => string.Join(Environment.NewLine,
-        batch.TweakIds.Select(id => engine.Tweaks.FirstOrDefault(t => t.Id == id) is { } tweak
-            ? text[tweak.NameKey] : id));
+        batch.TweakIds.Select(id => Name(engine, id)));
+
+    private string Name(TweakEngineService engine, string id) =>
+        id == DisplayLayoutSwitcher.TweakId ? text["ui.undo.displayLayout"]
+        : FsoService.Owns(id)
+            ? $"{text["ui.fso.name"]}: {System.IO.Path.GetFileName(id[FsoService.OwnerPrefix.Length..])}"
+        : TweakEngineService.IsReset(id) ? $"{text["ui.undo.knownGood"]}: {engine.SettingLabel(id)}"
+        : engine.Tweaks.FirstOrDefault(t => t.Id == id) is { } tweak ? text[tweak.NameKey] : id;
 
     private Task UndoBatchAsync(UndoRow? row) => RunBatchAsync(async () =>
     {
@@ -62,7 +68,7 @@ public sealed partial class TweakListViewModel
         foreach (var item in result.Results)
         {
             var tweak = engine.Tweaks.FirstOrDefault(t => t.Id == item.Id);
-            if (!item.Success) lines.Add($"{(tweak is null ? item.Id : text[tweak.NameKey])}: {item.Message}");
+            if (!item.Success) lines.Add($"{Name(engine, item.Id)}: {item.Message}");
             else if (tweak?.RequiresReboot == true) ToggleRebootPending(item.Id);
         }
         lines.AddRange(result.Errors);

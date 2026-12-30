@@ -10,6 +10,7 @@ public static class SnapshotPolicy
 
     /// <summary>True for a registry value inside the given user's own hive.</summary>
     public static bool IsPerUser(OperationType type, string path, string userSid) =>
+        type is OperationType.DisplayLayout or OperationType.SystemSoundsMute || // the user's own session
         type == OperationType.Registry &&
         path.StartsWith(UsersPrefix + userSid + @"\", StringComparison.OrdinalIgnoreCase);
 
@@ -23,7 +24,7 @@ public static class SnapshotPolicy
         bool machine = false, perUser = false;
         foreach (var op in operations)
         {
-            if (op.Type == OperationType.Registry &&
+            if (op.Type is OperationType.DisplayLayout or OperationType.SystemSoundsMute || op.Type == OperationType.Registry &&
                 op.Path.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase)) perUser = true;
             else machine = true;
         }
@@ -48,6 +49,11 @@ public static class SnapshotPolicy
     {
         if (entry is null || entry.Path is null || entry.Name is null || entry.Owners is null)
             return "malformed entry";
+        if (entry.Type == OperationType.SystemSoundsMute)
+            return entry is { Name: "mute", ExistingAncestor: null } && !IsOtherUser(entry.Path, userSid)
+                ? null : "malformed sound entry";
+        if (entry.Type == OperationType.DisplayLayout)
+            return entry is { Path: "display", Name: "layout", ExistingAncestor: null } ? null : "malformed display entry";
         if (IsOtherUser(entry.Path, userSid))
             return "belongs to another user";
         if (!IsPerUser(entry.Type, entry.Path, userSid))

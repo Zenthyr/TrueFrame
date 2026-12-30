@@ -69,6 +69,14 @@ public sealed partial class SessionRuntime
         {
             foreach (var message in new IdleStateService(Backup, Privileges).Restore()) Log(message);
         });
+        Step("Alert silence", () =>
+        {
+            foreach (var message in CreateAlertSilence().Stop()) Log(message);
+        });
+        Step("Display layout", () =>
+        {
+            foreach (var message in DisplayLayouts.RecoverPending()) Log(message);
+        });
         Step("Display mode", () =>
         {
             // A null mode returns the primary display to its saved resolution and refresh rate.

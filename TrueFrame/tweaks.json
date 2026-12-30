@@ -1495,5 +1495,6 @@
         "Value": "disabled"
       }
     ]
-  }
+  },
+  {"Id": "mem_compression_off", "NameKey": "tweak.mem_compression_off", "Category": "Services", "Risk": "Advanced", "Effect": "Situational", "AntiCheatSafe": true, "RequiresReboot": true, "Domain": "Memory", "Evidence": "Anecdotal", "RequiresAdmin": true, "ImprovesText": "tweak.mem_compression_off.improves", "TradeOffText": "tweak.mem_compression_off.tradeoff", "Operations": [{"Type": "MemoryCompression", "Name": "memorycompression", "Value": false}]}
 ]

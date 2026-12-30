@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TrueFrame.Services;
 
@@ -7,7 +8,7 @@ namespace TrueFrame.ViewModels;
 public sealed record ThemeChoice(string Id, string Label);
 
 /// <summary>Settings page: text size, window memory, detected anti-cheat and the way to a clean uninstall.</summary>
-public sealed class SettingsViewModel : ObservableObject
+public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly AppSettingsStore _store;
     private readonly UiText _text;
@@ -23,6 +24,15 @@ public sealed class SettingsViewModel : ObservableObject
         _settings = store.Load(out _status);
     }
 
+    public string StorageText => PortableMode.Current is { } location
+        ? string.Format(_text[location.Choice switch
+        {
+            StorageChoice.Portable => "ui.settings.storage.portable",
+            StorageChoice.BlockedByInstalledBackups => "ui.settings.storage.blocked",
+            StorageChoice.PortableNotWritable => "ui.settings.storage.readonly",
+            _ => "ui.settings.storage.installed"
+        }], location.Directory)
+        : "";
     public AppSettings Current => _settings;
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string AntiCheat { get => _antiCheat; private set => SetProperty(ref _antiCheat, value); }
@@ -68,7 +78,33 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     public string PostGameText => _text["ui.settings.postgame"];
+    public string AlertSilenceText => _text["ui.alerts.enable"];
+    public string AlertSilenceNote => _text["ui.alerts.note"];
+    public string QuietHoursText => _text["ui.alerts.windows"];
     public string PostGameNote => _text["ui.settings.postgame.note"];
+
+    private IRelayCommand? _openQuietHours;
+
+    /// <summary>Windows' own automatic Do Not Disturb rules, for builds where toasts are not changed here.</summary>
+    public IRelayCommand OpenQuietHoursCommand => _openQuietHours ??= new RelayCommand(() =>
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo("ms-settings:quiethours") { UseShellExecute = true });
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.Message); }
+    });
+
+    public bool AlertSilence
+    {
+        get => _settings.AlertSilence;
+        set
+        {
+            if (value == _settings.AlertSilence) return;
+            Update(_settings with { AlertSilence = value });
+        }
+    }
 
     public bool PostGameSummary
     {
@@ -174,6 +210,13 @@ public sealed class SettingsViewModel : ObservableObject
                 : _text["ui.settings.ac.found"] + " " + string.Join(", ", found);
         }
         catch (Exception ex) { AntiCheat = ex.Message; }
+    }
+
+    /// <summary>Saved through this view model so a later settings change keeps the limits. Returns the error.</summary>
+    public string SaveAlerts(AlertThresholds alerts)
+    {
+        Update(_settings with { Alerts = alerts });
+        return Status;
     }
 
     private void Update(AppSettings settings)

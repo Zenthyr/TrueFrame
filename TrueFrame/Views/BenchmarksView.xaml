@@ -42,6 +42,18 @@
         <TextBlock Margin="0,8,0,4" Text="{Binding AfterText}"/>
         <ComboBox ItemsSource="{Binding Reports}" SelectedItem="{Binding After}" DisplayMemberPath="Text" AutomationProperties.Name="{Binding AfterText}"/>
         <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Comparison}"/>
+        <views:CompareView DataContext="{Binding RunTable}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding ImportText}" Command="{Binding ImportCommand}" ToolTip="{Binding ImportTip}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding DriversHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding DriversNote}"/>
+        <TextBlock Margin="0,8,0,4" Text="{Binding DriverGameText}"/>
+        <ComboBox ItemsSource="{Binding DriverGames}" SelectedItem="{Binding DriverGame}" AutomationProperties.Name="{Binding DriverGameText}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding DriverStatus}"/>
+        <views:CompareView DataContext="{Binding DriverTable}"/>
       </StackPanel>
     </Border>
     <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">

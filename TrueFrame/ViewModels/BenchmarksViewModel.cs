@@ -5,7 +5,7 @@ using TrueFrame.Services;
 
 namespace TrueFrame.ViewModels;
 
-public sealed record ReportRow(BenchmarkReport Report)
+public sealed record ReportRow(BenchmarkReport Report, bool Imported = false)
 {
     public string Text => $"{Report.Taken.LocalDateTime:yyyy-MM-dd HH:mm}  {Report.Game}  {Report.Label}: " +
         $"{Report.Stats.AverageFps:0} FPS, 1% {Report.Stats.Low1Fps:0}, 0.1% {Report.Stats.Low01Fps:0}";
@@ -28,6 +28,10 @@ public sealed class BenchmarksViewModel : ObservableObject
     private string _presentMon = "", _process = "", _label = "", _seconds = "60";
     private string _status = "", _comparison = "", _latency = "";
     private bool _busy;
+    private readonly List<ReportRow> _imported = new(); // this session only; nothing is written
+    private string? _driverGame;
+    private string _driverStatus = "";
+    private const long MaxCsvBytes = 100L * 1024 * 1024;
 
     public BenchmarksViewModel(RegistryBackupService backup, PrivilegeService privileges,
         TweakListViewModel tweakList, UiText text)
@@ -41,6 +45,9 @@ public sealed class BenchmarksViewModel : ObservableObject
         _text = text;
         Bisect = new BisectViewModel(this, backup, privileges, tweakList, _benchmark, text);
         BrowseCommand = new RelayCommand(Browse);
+        ImportCommand = new AsyncRelayCommand(ImportAsync, () => !_busy);
+        RunTable = new CompareViewModel(text);
+        DriverTable = new CompareViewModel(text);
         CaptureCommand = new AsyncRelayCommand(CaptureAsync, () => !_busy);
         TraceCommand = new AsyncRelayCommand(TraceAsync, () => !_busy && CanWrite);
         SpikeCommand = new AsyncRelayCommand(FindSpikesAsync, () => !_busy && CanTraceSpikes);
@@ -82,6 +89,17 @@ public sealed class BenchmarksViewModel : ObservableObject
     public ReportRow? After { get => _after; set { if (SetProperty(ref _after, value)) Compare(); } }
 
     public IRelayCommand BrowseCommand { get; }
+    public IAsyncRelayCommand ImportCommand { get; }
+    public CompareViewModel RunTable { get; }
+    public CompareViewModel DriverTable { get; }
+    public ObservableCollection<string> DriverGames { get; } = new();
+    public string? DriverGame { get => _driverGame; set { if (SetProperty(ref _driverGame, value)) CompareDrivers(); } }
+    public string DriverStatus { get => _driverStatus; private set => SetProperty(ref _driverStatus, value); }
+    public string ImportText => _text["ui.bench.import"];
+    public string ImportTip => _text["ui.bench.import.tip"];
+    public string DriversHeading => _text["ui.bench.drivers"];
+    public string DriversNote => _text["ui.bench.drivers.note"];
+    public string DriverGameText => _text["ui.bench.drivers.game"];
     public IAsyncRelayCommand CaptureCommand { get; }
     public IAsyncRelayCommand TraceCommand { get; }
     public IRelayCommand CancelCommand { get; }
@@ -158,6 +176,8 @@ public sealed class BenchmarksViewModel : ObservableObject
             Reports.Clear();
             foreach (var report in _benchmark.LoadReports().OrderByDescending(r => r.Taken))
                 Reports.Add(new ReportRow(report));
+            foreach (var row in _imported) Reports.Add(row);
+            ReloadDriverGames();
         }
         catch (Exception ex) { Status = ex.Message; }
     }
@@ -183,7 +203,8 @@ public sealed class BenchmarksViewModel : ObservableObject
             if (!_benchmark.CanCapture) throw new UnauthorizedAccessException(_text["ui.bench.noaccess"]);
             var report = await Task.Run(() => _benchmark.CaptureAsync(path, process, label, seconds, token), token);
             Reload();
-            var warning = PresentMonBenchmarkService.DriverRegression(Reports.Select(r => r.Report).ToList(), report);
+            var warning = PresentMonBenchmarkService.DriverRegression(
+                Reports.Where(r => !r.Imported).Select(r => r.Report).ToList(), report);
             var s = report.Stats;
             var lines = new List<string>
             {
@@ -212,9 +233,12 @@ public sealed class BenchmarksViewModel : ObservableObject
     {
         if (Before is null || After is null)
         {
+            RunTable.Clear();
             Comparison = "";
             return;
         }
+        RunTable.Show(ComparisonRows.Frames(Before.Report.Stats, After.Report.Stats),
+            _text["ui.bench.before"], _text["ui.bench.after"]);
         var d = PresentMonBenchmarkService.Compare(Before.Report.Stats, After.Report.Stats);
         var verdict = _text[d.Regressed ? "ui.bench.worse" : d.Improved ? "ui.bench.better" : "ui.bench.noise"];
         Comparison = $"{verdict}{Environment.NewLine}FPS {d.AverageFpsPercent:+0.0;-0.0;0}%, " +
@@ -222,6 +246,60 @@ public sealed class BenchmarksViewModel : ObservableObject
             $"{_text["ui.bench.stddev"]} {d.StdDevPercent:+0.0;-0.0;0}%";
         if (Before.Report.Game != After.Report.Game)
             Comparison += Environment.NewLine + _text["ui.bench.different"];
+    }
+
+    private void ReloadDriverGames()
+    {
+        var keep = DriverGame;
+        DriverGames.Clear();
+        foreach (var game in Reports.Where(r => !r.Imported).Select(r => r.Report.Game)
+                     .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+            DriverGames.Add(game);
+        DriverGame = DriverGames.FirstOrDefault(g => g.Equals(keep, StringComparison.OrdinalIgnoreCase))
+            ?? DriverGames.FirstOrDefault();
+        CompareDrivers(); // the captures may have changed while the game stayed the same
+    }
+
+    private void CompareDrivers()
+    {
+        var result = DriverGame is null ? null : ComparisonRows.Drivers(
+            Reports.Where(r => !r.Imported).Select(r => r.Report).ToList(), DriverGame);
+        if (result is null)
+        {
+            DriverTable.Clear();
+            DriverStatus = _text["ui.bench.drivers.none"];
+            return;
+        }
+        DriverStatus = "";
+        DriverTable.Show(result.Rows, $"{result.Before.Taken.LocalDateTime:yyyy-MM-dd HH:mm}",
+            $"{result.After.Taken.LocalDateTime:yyyy-MM-dd HH:mm}");
+    }
+
+    private async Task ImportAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "PresentMon CSV (*.csv)|*.csv" };
+        if (dialog.ShowDialog() != true) return;
+        await ImportFileAsync(dialog.FileName);
+    }
+
+    /// <summary>Also used by drag-and-drop.</summary>
+    public async Task ImportFileAsync(string path)
+    {
+        await RunAsync("ui.bench.working", async token =>
+        {
+            var row = await Task.Run(() =>
+            {
+                var file = new System.IO.FileInfo(path);
+                if (file.Length > MaxCsvBytes)
+                    throw new System.IO.InvalidDataException(_text["ui.bench.import.toolarge"]);
+                var report = new BenchmarkReport(System.IO.Path.GetFileNameWithoutExtension(path), "CSV",
+                    new DateTimeOffset(file.LastWriteTime), "unknown", 0, PresentMonCsv.ParseFile(path));
+                return new ReportRow(report, Imported: true);
+            }, token);
+            _imported.Add(row);
+            Reports.Insert(0, row);
+            Status = _text["ui.bench.imported"];
+        });
     }
 
     private Task ChangeAccessAsync(Func<string> change) => RunAsync("ui.bench.working", async _ =>
@@ -253,6 +331,7 @@ public sealed class BenchmarksViewModel : ObservableObject
     private void Notify()
     {
         CaptureCommand.NotifyCanExecuteChanged();
+        ImportCommand.NotifyCanExecuteChanged();
         TraceCommand.NotifyCanExecuteChanged();
         SpikeCommand.NotifyCanExecuteChanged();
         UnlockCommand.NotifyCanExecuteChanged();

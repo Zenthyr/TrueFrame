@@ -34,10 +34,10 @@ public sealed class NetworkDiagnosticsViewModel : ObservableObject
         _text = text;
         Targets = PingAndPacketLossMonitor.Hubs.Select(h => h.Host).Prepend("1.1.1.1").ToList();
         PingCommand = Command(PingAsync);
-        PathCommand = Command(PathAsync);
-        MtuCommand = Command(MtuAsync);
-        BufferbloatCommand = Command(BufferbloatAsync);
-        DnsCommand = Command(DnsAsync);
+        PathCommand = Command(PathAsync, heavy: true);
+        MtuCommand = Command(MtuAsync, heavy: true);
+        BufferbloatCommand = Command(BufferbloatAsync, heavy: true);
+        DnsCommand = Command(DnsAsync, heavy: true);
         WifiCommand = Command(WifiAsync);
         NatCommand = Command(NatAsync);
         HistoryCommand = Command(HistoryAsync);
@@ -73,16 +73,24 @@ public sealed class NetworkDiagnosticsViewModel : ObservableObject
     public string HistoryText => _text["ui.net.history"];
     public string CancelText => _text["ui.batch.cancel"];
 
-    private IAsyncRelayCommand Command(Func<CancellationToken, Task> test) =>
-        new AsyncRelayCommand(() => RunAsync(test), () => _running is null);
+    /// <summary>A running game, so heavy tests can stay out of its way.</summary>
+    public Func<string?> RunningGame { get; set; } = () => null;
 
-    private async Task RunAsync(Func<CancellationToken, Task> test)
+    private IAsyncRelayCommand Command(Func<CancellationToken, Task> test, bool heavy = false) =>
+        new AsyncRelayCommand(() => RunAsync(test, heavy), () => _running is null);
+
+    private async Task RunAsync(Func<CancellationToken, Task> test, bool heavy)
     {
         if (_running is not null) return;
         using var source = _running = new CancellationTokenSource();
         Refresh();
         Report = _text["ui.net.running"];
-        try { await test(source.Token); }
+        try
+        {
+            if (!heavy) await test(source.Token);
+            else if (await GameGuard.RunAsync(RunningGame, source, test) is { } game)
+                Report = string.Format(_text["ui.game.paused"], game);
+        }
         catch (OperationCanceledException) { Report = _text["ui.net.cancelled"]; }
         catch (Exception ex) { Report = _text["ui.net.failed"] + " " + ex.Message; }
         finally

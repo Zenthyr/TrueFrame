@@ -27,6 +27,9 @@
         <CheckBox Margin="0,8,0,0" Content="{Binding StartupText}" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanStartWithWindows}"/>
         <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding StartupNote}"/>
         <CheckBox Margin="0,8,0,0" Content="{Binding PostGameText}" IsChecked="{Binding PostGameSummary}"/>
+        <CheckBox Margin="0,8,0,0" Content="{Binding AlertSilenceText}" IsChecked="{Binding AlertSilence}"/>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding AlertSilenceNote}"/>
+        <Button Margin="0,4,0,0" HorizontalAlignment="Left" Content="{Binding QuietHoursText}" Command="{Binding OpenQuietHoursCommand}"/>
         <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding PostGameNote}"/>
       </StackPanel>
     </Border>
@@ -34,12 +37,31 @@
       <StackPanel>
         <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding SafetyHeading}"/>
         <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding AntiCheat}"/>
+        <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="{Binding GlossaryOpenText}" Command="{Binding OpenGlossaryCommand}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding SetupOpenText}" Command="{Binding RunSetupCommand}"/>
+        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{Binding TourResetText}" Command="{Binding ResetTourCommand}"/>
+      </StackPanel>
+    </Border>
+    <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+      <StackPanel>
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding UpdateHeading}"/>
+        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding UpdateNote}"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Margin="0,0,8,8" Content="{Binding UpdateCheckText}" Command="{Binding CheckUpdateCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding UpdateDownloadText}" Command="{Binding DownloadUpdateCommand}"/>
+          <Button Margin="0,0,8,8" Content="{Binding UpdateCancelText}" Command="{Binding CancelUpdateCommand}"/>
+        </WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="{Binding UpdateStatus}" AutomationProperties.LiveSetting="Polite"/>
+        <ProgressBar Margin="0,8,0,0" Height="4" Maximum="100" Value="{Binding UpdateProgress, Mode=OneWay}" AutomationProperties.Name="{Binding UpdateDownloadText}"/>
+        <TextBox Margin="0,8,0,0" IsReadOnly="True" MaxHeight="200" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="{Binding UpdateNotesName}" Text="{Binding UpdateNotes, Mode=OneWay}"/>
       </StackPanel>
     </Border>
     <Border Margin="{DynamicResource CardGap}" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
       <StackPanel>
         <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding UninstallHeading}"/>
         <TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding UninstallNote}"/>
+        <TextBlock Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding StorageText, Mode=OneWay}"/>
         <Button HorizontalAlignment="Left" Content="{Binding BackupsText}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="9"/>
       </StackPanel>
     </Border>

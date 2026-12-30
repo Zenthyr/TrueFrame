@@ -1,0 +1,109 @@
+================================================================================
+TrueFrame SPECIFICATION CORRECTIONS (amends v3.5 Final)
+================================================================================
+Keep all of v3.5 except where this file says otherwise. Where they conflict,
+this file wins. It replaces the earlier "v3.5 Update" file.
+
+A. PRIVILEGE MODEL AND BACKUP SECURITY
+   (amends Section 1 "Dual-Privilege", Module 1 items 2 and 3, and item 7)
+
+1. app.manifest is asInvoker. PrivilegeService gates each capability, and the
+   app offers "Relaunch as Administrator".
+2. Two separate backup stores:
+   - User store:   %LocalAppData%\TrueFrame\  (HKCU and per-user changes only)
+   - System store: %ProgramData%\TrueFrame\   (all machine-wide changes;
+     writable by Administrators and SYSTEM only)
+   These replace the %AppData% paths in v3.5. pending_oc.flag stays in the
+   system store.
+3. An elevated process never performs a machine-wide write based on data read
+   from a user-writable location. Entries in the user store may only change
+   HKCU and other per-user settings; anything else there is rejected.
+4. Standard User Mode must start without needing access to the system store.
+5. If the elevated account differs from the signed-in desktop user, disable
+   per-user tweaks and per-user restore in that window and explain why.
+6. --restore-all restores the current user's store and, when elevated, the
+   system store. It reports anything skipped for lack of rights or because it
+   belongs to another user.
+7. Portable Mode never moves the system store next to the executable.
+
+B. WINDOWS LIMITS (refines Section 4 [G]: Conflict Detector, Drift Scanner,
+   Display Profiles, Alert Silence, Progressive Unlock)
+
+1. Reflex detection
+   - Read the in-game setting from the config file for games whose format has
+     been verified (read-only). Otherwise ask once per game and remember the
+     answer. Show "Unknown" rather than guessing.
+
+2. Drift baselines
+   - Ship baselines captured from clean installs of each supported build and
+     edition, recording build and date. No baseline for a build means no drift
+     verdict.
+   - Let users save their own "known good" baseline and compare against it.
+
+3. DPI scaling
+   - Approved exception to the official-API rule: use the undocumented
+     DisplayConfig DPI calls, only on builds that have been tested, with
+     read-back and a 15s Confirm-Keep revert.
+   - On other builds, or on failure, open Windows display settings.
+
+4. Alert silence
+   - Mute the system-sounds session (documented Core Audio API).
+   - Turn off toasts with the per-user notification registry setting, snapshot
+     it first and restore it on exit and on next start after a crash. Enable
+     only on tested builds.
+   - Otherwise guide the user to Windows' own automatic Do Not Disturb rules.
+
+5. Progressive Unlock without elevation
+   - If PresentMon lacks rights, offer a one-time, admin-approved step that adds
+     the user to "Performance Log Users" (takes effect after signing in again).
+     Explain it, make it reversible, and keep "Skip".
+
+6. What the features may claim
+   - Conflict Detector warns and offers a fix; it never changes settings alone.
+   - Drift Scanner reports "differs from baseline", not "broken", marks OEM and
+     organisation policy values, and resets only what the user selects, after a
+     diff preview and snapshot.
+   - Display Profiles use QueryDisplayConfig/SetDisplayConfig with a 15s
+     Confirm-Keep revert.
+
+C. SAFETY CORRECTIONS
+ - The driver stripper keeps Optimus components (overrides Module 3).
+ - Disabling CPU C-states is Experimental, off by default and in no preset.
+ - Defender exclusions and Spectre/Meltdown overrides are never part of
+   "Boost Now", "Apply All" or any preset.
+
+D. UI CORRECTIONS
+ - Pro Engineer Mode is the 4-group / 12-page layout, not "7-tab".
+ - Ctrl+1..Ctrl+9 open pages 1-9. Backups, Tools and Settings are reached
+   through the sidebar or Ctrl+K.
+
+E. SECTION 5 REPLACEMENT: ROADMAP
+
+Already in the code (keep and extend, do not rewrite):
+ - Project, manifest (still requireAdministrator), registry backup, restore
+   point, crash watchdog, --restore-all
+ - tweaks.json and TweakEngineService
+ - MSI/IRQ service, timer and standby RAM service, game watcher (priority,
+   EcoQoS, topology affinity, Console Mode, game-time vibrance)
+ - AC/battery switcher (own power plans, refresh rate, GPU reset on battery)
+ - NvApiService (offsets, V/F undervolt, vibrance, driver profile) and
+   HardwareMonitorService (basic sensors, follows Safe Mode)
+ - AntiCheatGuardService (service detection and tweak enforcement)
+The services are not yet started by the app, because there are no screens.
+
+As-built rule: X3D V-Cache CCDs and CPUs that would be left with fewer than 8
+logical processors keep Core 0.
+
+Build status: the Phase 4 build compiled on Windows. Later changes compile only
+against stand-in libraries and are not yet confirmed on Windows.
+
+Remaining work, in this order:
+ Step 1. PrivilegeService, split backup stores (Section A), asInvoker manifest,
+         relaunch helper.
+ Step 2. TweakDefinition fields: Protocol/Domain, EvidenceTier, RequiresAdmin,
+         ImprovesText, TradeOffText, IsFavorite; add the Experimental risk
+         level; fill them in tweaks.json.
+ Step 3. Background process rules and per-game profiles (profiles.json).
+ Step 4. Everything else under Phases 3 and 4 that is not in the code yet, plus
+         the WinRing0/hidusbf guard flags.
+ Then:   Phases 5, 6 and 7 as written in v3.5.

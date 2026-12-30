@@ -21,7 +21,7 @@ public enum TweakDomain
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
-public enum OperationType { Registry, Service, ScheduledTask, BcdEdit, PowerSetting, UserRight, NetSetting, FirewallRule, AudioSetting, GroupMember }
+public enum OperationType { Registry, Service, ScheduledTask, BcdEdit, PowerSetting, UserRight, NetSetting, FirewallRule, AudioSetting, GroupMember, MemoryCompression, DefenderExclusion, DisplayLayout, SystemSoundsMute }
 
 public sealed record TweakOperation
 {

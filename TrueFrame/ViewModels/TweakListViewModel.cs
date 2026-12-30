@@ -10,7 +10,13 @@ public sealed record TweakDetail(string Meta, string Improves, string TradeOff, 
     string Operations);
 
 public sealed record TweakRow(string Id, string ActionText, bool IsRevert, string Name, string RiskText, string RiskColor, string StateText,
-    string StateColor, string Tooltip, TweakDetail Info);
+    string StateColor, string Tooltip, TweakDetail Info)
+{
+    public TweakChip Tags { get; init; }
+    public bool IsFavorite { get; init; }
+    public string FavoriteLabel { get; init; } = "";
+    public string Star => IsFavorite ? "\u2605" : "\u2606";
+}
 
 /// <summary>Catalog tweaks of the selected page, with per-tweak apply and revert.</summary>
 public sealed partial class TweakListViewModel(Func<TweakEngineService> createEngine, PrivilegeService privileges,
@@ -35,8 +41,6 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
     private bool _needsAdmin;
     private string _pageId = "";
     private string _status = "";
-    // Reboot tweaks changed an odd number of times in this run, so they differ from what was loaded.
-    private readonly HashSet<string> _rebootPending = [];
     private AsyncRelayCommand<TweakRow>? _runCommand;
 
     private TweakRow? _selected;
@@ -60,8 +64,6 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
     public string ChangesHeading => text["ui.inspector.changes"];
     public IAsyncRelayCommand<TweakRow> RunCommand => _runCommand ??= new(RunAsync);
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
-    public string RebootText => _rebootPending.Count == 0 ? ""
-        : $"\u21BB {text["ui.tweaks.reboot_pending"]} {_rebootPending.Count}";
 
     /// <summary>Shared by every screen that reads or writes tracked settings.</summary>
     public SemaphoreSlim WriteLock => _reading;
@@ -86,7 +88,9 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
     private async Task LoadAsync(string pageId)
     {
         int request = ++_request;
+        _allRows = [];
         Rows = [];
+        FilterNote = "";
         NeedsAdmin = false;
         Message = "";
         if (!Categories.TryGetValue(pageId, out var categories)) return;
@@ -99,7 +103,10 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
                 if (request != _request) return;
                 var (rows, needsAdmin) = await Task.Run(() => Read(categories));
                 if (request != _request) return;
-                Rows = rows;
+                _allRows = rows;
+                ApplyFilter();
+                EnsureRebootLoaded();
+                NotifyReboot();
                 if (Selected is { } open) Selected = rows.FirstOrDefault(r => r.Id == open.Id);
                 NeedsAdmin = needsAdmin;
                 Message = rows.Count == 0 ? text["ui.tweaks.none"] : "";
@@ -144,7 +151,7 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
             if (result.Success && tweak.RequiresReboot)
             {
                 ToggleRebootPending(row.Id);
-                OnPropertyChanged(nameof(RebootText));
+                NotifyReboot();
             }
             outcome = row.Name + ": " + result.Message;
             if (result.Success && noRestorePoint) outcome += " " + text["ui.tweaks.no_restore_point"];
@@ -157,12 +164,6 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
         if (page != _pageId) return;
         await LoadAsync(page);
         if (page == _pageId) Status = outcome;
-    }
-
-    /// <summary>Call after a successful apply or revert. A change that was undone needs no reboot.</summary>
-    private void ToggleRebootPending(string id)
-    {
-        if (!_rebootPending.Remove(id)) _rebootPending.Add(id);
     }
 
     private (IReadOnlyList<TweakRow>, bool) Read(string[] categories)
@@ -184,6 +185,7 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
             };
             string state, color, detail = "";
             bool canApply = false, canRevert = false;
+            TweakState? observed = null;
             try
             {
                 // Revert stays available under an anti-cheat block or when the hardware is absent.
@@ -204,6 +206,7 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
                 else
                 {
                     var current = engine.GetState(tweak.Id);
+                    observed = current;
                     canApply = current == TweakState.NotApplied && tweak.Risk != RiskLevel.Experimental;
                     (state, color) = current switch
                     {
@@ -230,9 +233,14 @@ public sealed partial class TweakListViewModel(Func<TweakEngineService> createEn
             if (_rebootPending.Contains(tweak.Id))
                 (state, color) = ("\u21BB " + text["ui.state.reboot"], Amber);
             var action = canRevert ? text["ui.tweaks.revert"] : canApply ? text["ui.tweaks.apply"] : "";
-            rows.Add(new(tweak.Id, action, canRevert, text[tweak.NameKey], risk + text["ui.risk." + tweak.Risk.ToString().ToLowerInvariant()],
+            rows.Add(new TweakRow(tweak.Id, action, canRevert, text[tweak.NameKey], risk + text["ui.risk." + tweak.Risk.ToString().ToLowerInvariant()],
                 riskColor, state, color, string.Join(Environment.NewLine, lines),
-                Describe(tweak, detail)));
+                Describe(tweak, detail))
+            {
+                Tags = TagsFor(engine, tweak, observed),
+                IsFavorite = tweak.IsFavorite,
+                FavoriteLabel = text[tweak.IsFavorite ? "ui.favorite.remove" : "ui.favorite.add"],
+            });
         }
         return (rows, needsAdmin);
     }

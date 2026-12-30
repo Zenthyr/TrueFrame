@@ -15,7 +15,12 @@ public sealed class AntiCheatGuardService
     };
 
     /// <summary>The user's own switch. On by default, since detection cannot see every anti-cheat.</summary>
-    public bool UserEnabled { get; set; } = true;
+    public bool UserEnabled { get => _userEnabled ?? UserDefault; set => _userEnabled = value; }
+
+    /// <summary>The saved switch, used by every instance that was not set directly.</summary>
+    public static bool UserDefault { get; set; } = true;
+
+    private bool? _userEnabled;
 
     /// <summary>Installed anti-cheats, re-read on each call so a new install is picked up.</summary>
     public IReadOnlyList<string> Detect() =>

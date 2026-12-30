@@ -102,6 +102,9 @@ public sealed class ProfileRow : ObservableObject
 /// <summary>Game Boost page: library scan, per-game profiles and the overlay cost meter.</summary>
 public sealed class GameBoostViewModel : ObservableObject
 {
+    /// <summary>Set by the app before the page is shown.</summary>
+    public DefenderExclusionViewModel? Exclusions { get; set; }
+
     private readonly ProfileStoreService _store;
     private readonly GameLibraryService _library;
     private readonly OverlayTaxService _overlays = new();

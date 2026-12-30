@@ -127,6 +127,7 @@
           <WrapPanel HorizontalAlignment="Right">
             <Button Margin="0,0,8,8" Content="{Binding SimpleModeText}" Command="{Binding SimpleModeCommand}"/>
             <Button Margin="0,0,8,8" Content="{Binding TweakList.ApplySafeText}" Command="{Binding TweakList.ApplySafeCommand}"/>
+            <Button Margin="0,0,8,8" Content="{Binding TweakList.ApplyRecommendedText}" Command="{Binding TweakList.ApplyRecommendedCommand}"/>
             <Button Margin="0,0,8,8" Content="{Binding TweakList.VerifyText}" Command="{Binding TweakList.VerifyCommand}"/>
             <Button Margin="0,0,0,8" Content="{Binding TweakList.RestoreAllText}" Command="{Binding TweakList.RestoreAllCommand}"/>
           </WrapPanel>
@@ -135,6 +136,8 @@
           <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding SelectedPage.Title}"/>
           <TextBlock Margin="0,4,0,16" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"
                      Text="{Binding SelectedPage.Subtitle}"/>
+          <views:AlertNoticesView DataContext="{Binding Alerts}"
+              Visibility="{Binding DataContext.IsOverviewPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:OverviewView DataContext="{Binding Overview}"
               Visibility="{Binding DataContext.IsOverviewPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:NetworkDiagnosticsView DataContext="{Binding NetworkChecks}"
@@ -149,18 +152,26 @@
               Visibility="{Binding DataContext.IsGpuPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:BenchmarksView DataContext="{Binding Benchmarks}"
               Visibility="{Binding DataContext.IsBenchmarksPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
+          <views:ChartsView DataContext="{Binding Charts}"
+              Visibility="{Binding DataContext.IsBenchmarksPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:StorageView DataContext="{Binding Storage}"
               Visibility="{Binding DataContext.IsStoragePage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:BackupsView DataContext="{Binding Backups}"
+              Visibility="{Binding DataContext.IsBackupsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
+          <views:KnownGoodView DataContext="{Binding KnownGood}"
               Visibility="{Binding DataContext.IsBackupsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:ToolsView DataContext="{Binding Tools}"
               Visibility="{Binding DataContext.IsToolsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:SettingsView DataContext="{Binding Settings}"
               Visibility="{Binding DataContext.IsSettingsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
+          <views:AlertsView DataContext="{Binding Alerts}"
+              Visibility="{Binding DataContext.IsSettingsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:DeviceChecksView DataContext="{Binding DeviceChecks}"
               Visibility="{Binding DataContext.IsDevicePage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:DeviceFixesView DataContext="{Binding DeviceFixes}"
               Visibility="{Binding DataContext.IsFixPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
+          <views:DisplayProfilesView DataContext="{Binding DisplayProfiles}"
+            Visibility="{Binding DataContext.IsDisplayAudioPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <views:TweakListView DataContext="{Binding TweakList}"
               Visibility="{Binding DataContext.IsTweakPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}"/>
           <Border Visibility="{Binding IsEmptyPage, Converter={StaticResource BoolToVisibility}}"

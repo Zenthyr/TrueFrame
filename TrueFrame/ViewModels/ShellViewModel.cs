@@ -14,7 +14,7 @@ public sealed record PageItem(string Id, string Group, string Title, string Subt
 
 public delegate RelaunchResult Relauncher(out string? error);
 
-public sealed class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject
 {
     private readonly Relauncher _relaunch;
     private readonly UiText _text;
@@ -96,9 +96,14 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsGpuPage => SelectedPage.Id == "gpu_laptop";
     public required GameBoostViewModel GameBoost { get; init; }
     public bool IsGameBoostPage => SelectedPage.Id == "game_boost";
-    public bool IsBusy => TweakList.IsBusy || NetworkActions.IsBusy || GameQos.IsBusy || DeviceFixes.IsBusy || GpuLaptop.IsBusy || Benchmarks.IsBusy || Storage.IsBusy || Backups.IsBusy;
+    public bool IsBusy => DisplayProfiles.IsBusy || TweakList.IsBusy || NetworkActions.IsBusy || GameQos.IsBusy || DeviceFixes.IsBusy || GpuLaptop.IsBusy || Benchmarks.IsBusy || Storage.IsBusy || Backups.IsBusy || KnownGood.IsBusy;
+    public required KnownGoodViewModel KnownGood { get; init; }
+    public required ChartsViewModel Charts { get; init; }
+    public required AlertsViewModel Alerts { get; init; }
     public required DeviceChecksViewModel DeviceChecks { get; init; }
     public required DeviceFixesViewModel DeviceFixes { get; init; }
+    public required DisplayProfilesViewModel DisplayProfiles { get; init; }
+    public bool IsDisplayAudioPage => SelectedPage.Id == "display_audio";
     public bool IsDevicePage => SelectedPage.Id is "input_usb" or "display_audio";
     public bool IsFixPage => IsDevicePage || SelectedPage.Id == "windows";
     public bool IsNetworkPage => SelectedPage.Id == "network";
@@ -130,6 +135,7 @@ public sealed class ShellViewModel : ObservableObject
             OnPropertyChanged(nameof(IsDevicePage));
             OnPropertyChanged(nameof(IsFixPage));
             OnPropertyChanged(nameof(IsGameBoostPage));
+            OnPropertyChanged(nameof(IsDisplayAudioPage));
             GameBoost.Show(value.Id);
             OnPropertyChanged(nameof(IsGpuPage));
             GpuLaptop.Show(value.Id);
@@ -142,8 +148,13 @@ public sealed class ShellViewModel : ObservableObject
             OnPropertyChanged(nameof(IsToolsPage));
             OnPropertyChanged(nameof(IsSettingsPage));
             Settings.Show(value.Id);
+            if (IsBackupsPage) KnownGood.Refresh();
+            if (IsOverviewPage) Alerts.CheckCommand.Execute(null);
+            if (IsSettingsPage) Alerts.Load();
+            if (IsBenchmarksPage) Charts.RefreshCommand.Execute(null);
             DeviceChecks.Show(value.Id);
             DeviceFixes.Show(value.Id);
+            if (value.Id == "display_audio") DisplayProfiles?.Refresh();
             _ = TweakList.ShowAsync(value.Id); // handles its own errors
             if (IsNetworkPage) NetworkActions.RefreshCommand.Execute(null);
         }

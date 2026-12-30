@@ -44,6 +44,12 @@ public sealed class RouteHistoryService(string userDirectory)
         return record;
     }
 
+    /// <summary>Saved samples, for charts.</summary>
+    public IReadOnlyList<RouteRecord> Records()
+    {
+        lock (_gate) return Load().ToList();
+    }
+
     public IReadOnlyList<RouteSummary> Summaries()
     {
         lock (_gate) return Summarize(Load());

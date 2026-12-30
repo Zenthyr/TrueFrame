@@ -142,6 +142,8 @@ public partial class App : Application
             }
 
             _runtime.RecoverBisect();
+            AntiCheatGuardService.UserDefault =
+                new AppSettingsStore(backup.UserStoreDirectory, privileges).Load(out _).AntiCheatSafeMode;
             if (cli)
             {
                 Shutdown(await CliRunner.RunAsync(e.Args, backup, privileges));
@@ -149,6 +151,9 @@ public partial class App : Application
             }
 
             _runtime.RecoverSession();
+            _runtime.RecoverDisplayLayout();
+            // Checked before anything saves: people who upgrade already have settings and are not asked.
+            bool firstRun = !new AppSettingsStore(backup.UserStoreDirectory, privileges).HasSaved;
             var text = UiText.Load(new AppSettingsStore(backup.UserStoreDirectory, privileges).Load(out _).Language);
             _runtime.ListenForSecondLaunch(() => Dispatcher.BeginInvoke(ShowFromTray));
             var tweakList = new ViewModels.TweakListViewModel(() => new TweakEngineService(backup,
@@ -157,6 +162,9 @@ public partial class App : Application
                 new ProfileStoreService(backup.UserStoreDirectory, privileges), privileges, text);
             gameBoost.ProfilesChanged = _runtime.ReloadProfiles;
             gameBoost.Nvidia = _runtime.Nvidia;
+            gameBoost.Exclusions = new ViewModels.DefenderExclusionViewModel(backup, privileges, text,
+                key => MessageBox.Show(text[key], "TrueFrame", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                    MessageBoxResult.No) == MessageBoxResult.Yes);
             tweakList.ConfirmBatch = preview =>
                 new Views.BatchPreviewWindow(preview) { Owner = MainWindow }.ShowDialog() == true;
             tweakList.RestoreEverything = () =>
@@ -167,15 +175,49 @@ public partial class App : Application
             var settings = new ViewModels.SettingsViewModel(
                 new AppSettingsStore(backup.UserStoreDirectory, privileges), text,
                 new StartupService(backup, privileges));
+            settings.SetupContextSource = () => new SetupContext(RecommendedPreset.HasBattery(),
+                privileges.IsElevated, new AntiCheatGuardService().Detect().Count > 0);
+            var knownGoodEngine = new Lazy<TweakEngineService>(() => new TweakEngineService(backup,
+                new RestorePointService(), new AntiCheatGuardService(), privileges));
+            var knownGoodService = new KnownGoodService(backup.UserStoreDirectory, privileges, backup,
+                () => knownGoodEngine.Value.KnownGoodTargets());
+            var knownGood = new ViewModels.KnownGoodViewModel(knownGoodService,
+                new KnownGoodResetService(knownGoodService, backup,
+                    id => knownGoodEngine.Value.Tweaks.FirstOrDefault(t => t.Id == id), new AntiCheatGuardService(), privileges),
+                text,
+                id => knownGoodEngine.Value.Tweaks.FirstOrDefault(t => t.Id == id) is { } tweak ? text[tweak.NameKey] : id,
+                message => MessageBox.Show(message, "TrueFrame", MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
+            var alerts = new ViewModels.AlertsViewModel(settings, new AlertReadingSource(
+                () =>
+                {
+                    using var monitor = new HardwareMonitorService(new AntiCheatGuardService());
+                    return GpuHealthService.Evaluate(monitor.Read());
+                },
+                new RouteHistoryService(backup.UserStoreDirectory).Records,
+                () => TimeSpan.FromMilliseconds(Environment.TickCount64),
+                AlertReadingSource.FixedDisks, () => DateTime.Now).Read, text);
             var window = new Views.MainWindow(
                 new ViewModels.ShellViewModel(privileges, text, RelaunchAsAdministrator,
                     tweakList)
                 {
-                    Overview = new ViewModels.OverviewViewModel(privileges, new AntiCheatGuardService(), backup, text),
+                    Overview = new ViewModels.OverviewViewModel(privileges, new AntiCheatGuardService(), backup, text)
+                        { RunningGame = () => _runtime.RunningGame },
                     GameBoost = gameBoost,
                     Settings = settings,
-                    Tools = new ViewModels.ToolsViewModel(logDirectory, text),
+                    Tools = new ViewModels.ToolsViewModel(logDirectory, text, privileges, () =>
+                    {
+                        RelaunchAsAdministrator(out var error);
+                        return error;
+                    }),
                     Backups = new ViewModels.BackupsViewModel(backup, privileges, tweakList, text),
+                    KnownGood = knownGood,
+                    Alerts = alerts,
+                    Charts = new ViewModels.ChartsViewModel(() => new ChartDataService(
+                        new PresentMonBenchmarkService(backup, privileges).LoadReports,
+                        new GpuHealthService(backup.UserStoreDirectory).History,
+                        new RouteHistoryService(backup.UserStoreDirectory).Records,
+                        backup.UserStoreDirectory).Build(), text),
                     Storage = new ViewModels.StorageViewModel(backup, privileges, tweakList, text),
                     Benchmarks = new ViewModels.BenchmarksViewModel(backup, privileges, tweakList, text),
                     GpuLaptop = new ViewModels.GpuLaptopViewModel(backup, privileges, tweakList, nvidia, text, Watchdog!),
@@ -183,19 +225,43 @@ public partial class App : Application
                     GameQos = new ViewModels.GameQosViewModel(backup, privileges, tweakList, text),
                     DeviceChecks = new ViewModels.DeviceChecksViewModel(backup, text),
                     DeviceFixes = new ViewModels.DeviceFixesViewModel(backup, privileges, tweakList, text),
+                    DisplayProfiles = new ViewModels.DisplayProfilesViewModel(_runtime.DisplayLayouts,
+                        new DisplayProfileService(backup.UserStoreDirectory, privileges), privileges, text,
+                        message => MessageBox.Show(message, "TrueFrame", MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes),
                     NetworkChecks = new ViewModels.NetworkDiagnosticsViewModel(
                         new WifiService(new NetworkOptimizerService(backup, new AntiCheatGuardService())), text,
-                        new RouteHistoryService(backup.UserStoreDirectory), privileges),
+                        new RouteHistoryService(backup.UserStoreDirectory), privileges)
+                        { RunningGame = () => _runtime.RunningGame },
                 });
             var shell = (ViewModels.ShellViewModel)window.DataContext;
             shell.Simple = new ViewModels.SimpleViewModel(shell, _runtime, text);
+            // Queued, so Explorer is not left waiting inside the drop while the window is open.
+            shell.ProgramDropped = path => Dispatcher.BeginInvoke(() =>
+            {
+                var chooser = new Views.ProgramDropWindow(new ViewModels.ProgramDropViewModel(path,
+                    new ProfileStoreService(backup.UserStoreDirectory, privileges),
+                    new FsoService(backup, new AntiCheatGuardService(), new UndoJournalService(
+                        backup.SystemStoreDirectory, backup.UserStoreDirectory, privileges)),
+                    backup, privileges, shell.TweakList.WriteLock, key => text[key], _runtime.ReloadProfiles))
+                { Owner = window };
+                chooser.ShowDialog();
+                if (chooser.QosChosen) shell.FillQos(path);
+            });
             MainWindow = window;
+            settings.TourRequested = window.StartTour;
             HookMinimizeToTray(window, settings, text);
             window.Show();
+            _ = alerts.CheckCommand.ExecuteAsync(null); // Overview is the first page
             _runtime.StartWatcher();
             HookPaletteAndPanic(window, text);
             if (await _runtime.RecoverOverclockAsync() is { } notice)
                 MessageBox.Show(notice, "TrueFrame crash watchdog");
+            if (firstRun && privileges.CanWritePerUser)
+            {
+                settings.ShowSetup();
+                if (!settings.Current.TourSeen) window.StartTour();
+            }
         }
         catch (Exception ex)
         {

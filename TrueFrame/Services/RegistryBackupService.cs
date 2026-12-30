@@ -33,7 +33,7 @@ public sealed class RegistryBackupService
 
     /// <summary>%ProgramData%\TrueFrame: machine-wide state, Administrators and SYSTEM only.</summary>
     public string SystemStoreDirectory { get; }
-    /// <summary>%LocalAppData%\TrueFrame: per-user state. Never trusted for machine-wide writes.</summary>
+    /// <summary>%LocalAppData%\TrueFrame, or TrueFrameData when portable: per-user state. Never trusted for machine-wide writes.</summary>
     public string UserStoreDirectory { get; }
 
     /// <summary>For recovery markers: an elevated process only trusts the admin-only store.</summary>
@@ -45,8 +45,8 @@ public sealed class RegistryBackupService
         using (var identity = WindowsIdentity.GetCurrent()) _userSid = identity.User!.Value;
         SystemStoreDirectory = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "TrueFrame");
-        UserStoreDirectory = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrueFrame");
+        UserStoreDirectory = PortableMode.Resolve(System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TrueFrame")).Directory;
         _systemFile = System.IO.Path.Combine(SystemStoreDirectory, FileName);
         _userFile = System.IO.Path.Combine(UserStoreDirectory, FileName);
         // Standard User Mode must start without any access to the system store.
@@ -74,7 +74,31 @@ public sealed class RegistryBackupService
         dir.SetAccessControl(acl);
     }
 
-    public void Apply(TweakDefinition tweak, bool antiCheatSafeMode)
+    public void Apply(TweakDefinition tweak, bool antiCheatSafeMode) => Change(tweak, antiCheatSafeMode, remove: false);
+
+    /// <summary>Deletes registry values (never keys), saving each one first so Revert writes it back.</summary>
+    public void RemoveValues(TweakDefinition tweak, bool antiCheatSafeMode) => Change(tweak, antiCheatSafeMode, remove: true);
+
+    /// <summary>True when a saved original already exists for this setting.</summary>
+    public bool IsHeld(TweakOperation operation)
+    {
+        var op = Normalize(operation);
+        return GetEntries().Any(e => Same(e, op));
+    }
+
+    /// <summary>Owners holding at least one machine-wide value.</summary>
+    public HashSet<string> MachineOwners() =>
+        GetEntries().Where(e => !IsPerUser(e)).SelectMany(e => e.Owners).ToHashSet();
+
+    /// <summary>Why this process may not change the setting, or null when it may.</summary>
+    public string? Refusal(TweakOperation operation)
+    {
+        bool perUser = IsPerUser(Normalize(operation));
+        var gate = _privileges.Check(writesMachine: !perUser, writesPerUser: perUser);
+        return gate.Allowed ? null : gate.Reason;
+    }
+
+    private void Change(TweakDefinition tweak, bool antiCheatSafeMode, bool remove)
     {
         lock (_gate)
         {
@@ -83,6 +107,8 @@ public sealed class RegistryBackupService
                 throw new InvalidOperationException($"'{tweak.Id}' is blocked: it touches WinRing0 or hidusbf.");
             if (antiCheatSafeMode && (!tweak.AntiCheatSafe || ops.Any(IsForbidden)))
                 throw new InvalidOperationException($"'{tweak.Id}' is blocked by Anti-Cheat Safe Mode.");
+            if (remove && ops.Any(o => o.Type != OperationType.Registry))
+                throw new NotSupportedException($"'{tweak.Id}': only registry values can be removed.");
             bool perUser = ops.Any(IsPerUser);
             var gate = _privileges.Check(writesMachine: !ops.All(IsPerUser), writesPerUser: perUser);
             if (!gate.Allowed) throw new UnauthorizedAccessException(gate.Reason);
@@ -100,7 +126,8 @@ public sealed class RegistryBackupService
                     if (entry is null) store.Add(entry = Capture(op));
                     entry.Owners.Add(tweak.Id);
                     if (useSystem) Save(_systemFile, store); else SaveUser(store); // persisted first
-                    Write(op.Type, op.Path, op.Name, op.ValueKind, op.Value);
+                    if (remove) DeleteValue(op.Path, op.Name);
+                    else Write(op.Type, op.Path, op.Name, op.ValueKind, op.Value);
                 }
             }
             catch (Exception ex)
@@ -143,7 +170,12 @@ public sealed class RegistryBackupService
             var wanted = op.Value;
             switch (op.Type)
             {
-                case OperationType.GroupMember or OperationType.UserRight or OperationType.ScheduledTask:
+                case OperationType.DisplayLayout:
+                    return DisplayProfileService.Differences(DisplayLayoutRequest.Parse(wanted.GetString()!).Profile,
+                        DisplayLayoutRequest.Parse(actual.GetString()!).Profile).Count == 0;
+                case OperationType.GroupMember or OperationType.UserRight or OperationType.ScheduledTask
+                    or OperationType.MemoryCompression or OperationType.DefenderExclusion
+                    or OperationType.SystemSoundsMute:
                     return actual.GetBoolean() == wanted.GetBoolean();
                 case OperationType.AudioSetting:
                     return actual.GetString() == wanted.GetString();
@@ -168,6 +200,22 @@ public sealed class RegistryBackupService
             };
         }
     }
+
+    /// <summary>What Windows holds now for this operation. Read-only; throws if it cannot be read.</summary>
+    public SnapshotEntry ReadCurrent(TweakOperation operation)
+    {
+        lock (_gate)
+        {
+            var op = Normalize(operation);
+            // Capture refuses an existing firewall rule, so a rule is reported as present or absent.
+            if (op.Type == OperationType.FirewallRule)
+                return new SnapshotEntry { Type = op.Type, Path = op.Path, Name = op.Name,
+                    ExistedBefore = FirewallRuleNative.Exists(op.Path) };
+            return Capture(op);
+        }
+    }
+
+    public bool IsPerUserOperation(TweakOperation operation) => IsPerUser(Normalize(operation));
 
     // bcdedit prints Yes or No for values that can be set as true/on or false/off.
     private static string BcdValue(string value) => value.ToLowerInvariant() switch
@@ -295,6 +343,18 @@ public sealed class RegistryBackupService
         }
         if (op.Type == OperationType.NetSetting)
             return entry with { ExistedBefore = true, Value = ToJson(NetSettingNative.Read(op.Path, op.Name)) };
+        if (op.Type == OperationType.DefenderExclusion)
+            return entry with { ExistedBefore = true, Value = ToJson(DefenderExclusionNative.Read(op.Name)) };
+        if (op.Type == OperationType.MemoryCompression)
+            return entry with { ExistedBefore = true, Value = ToJson(MemoryCompressionNative.Read()) };
+        if (op.Type == OperationType.DisplayLayout)
+            return entry with
+            {
+                ExistedBefore = true,
+                Value = ToJson(new DisplayLayoutRequest(DisplayProfileService.Capture("original"), Persist: true).Serialize()),
+            };
+        if (op.Type == OperationType.SystemSoundsMute)
+            return entry with { ExistedBefore = true, Value = ToJson(SystemSoundsNative.Read(op.Path)) };
         if (op.Type == OperationType.PowerSetting)
         {
             var current = PowerPlanNative.ReadAc(op.Path)
@@ -338,6 +398,15 @@ public sealed class RegistryBackupService
             : entry with { ExistedBefore = true, ValueKind = key!.GetValueKind(op.Name), Value = ToJson(raw) };
     }
 
+    private void DeleteValue(string path, string name)
+    {
+        var (hive, sub) = Split(path);
+        GuardUserHive(hive, sub);
+        using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
+        using var key = root.OpenSubKey(sub, true);
+        key?.DeleteValue(name, false);
+    }
+
     private void RestoreEntry(SnapshotEntry e)
     {
         // A deleted power plan has nothing left to restore.
@@ -377,6 +446,17 @@ public sealed class RegistryBackupService
             FirewallRuleNative.Add(path, name, v.GetString()!);
         else if (type == OperationType.NetSetting)
             NetSettingNative.Write(path, name, v.GetString()!);
+        else if (type == OperationType.DefenderExclusion)
+            DefenderExclusionNative.Write(name, v.GetBoolean());
+        else if (type == OperationType.DisplayLayout)
+        {
+            var request = DisplayLayoutRequest.Parse(v.GetString()!);
+            DisplayApplier.Apply(request.Profile, request.Persist);
+        }
+        else if (type == OperationType.SystemSoundsMute)
+            SystemSoundsNative.Write(path, v.GetBoolean());
+        else if (type == OperationType.MemoryCompression)
+            MemoryCompressionNative.Write(v.GetBoolean());
         else if (type == OperationType.PowerSetting)
             PowerPlanNative.WriteAc(path, v.GetUInt32());
         else if (type == OperationType.ScheduledTask)

@@ -19,6 +19,9 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             if (WindowState != System.Windows.WindowState.Minimized) RestoreState = WindowState;
         };
         ThemeService.Apply(settings.Current, this);
+        AllowDrop = true;
+        PreviewDragOver += OnFileDragOver;
+        PreviewDrop += OnFileDrop;
         Loaded += (_, _) => ApplyScale(settings.FontScalePercent);
         settings.PropertyChanged += (_, e) =>
         {
@@ -35,6 +38,29 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         };
         // Closing in the middle of a batch would leave it half done.
         Closing += (_, e) => e.Cancel = viewModel.IsBusy;
+    }
+
+    // Only file drags are taken over, so text can still be dragged into text boxes.
+    private static void OnFileDragOver(object sender, System.Windows.DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop)) return;
+        e.Effects = System.Windows.DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    private async void OnFileDrop(object sender, System.Windows.DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop)) return;
+        e.Handled = true;
+        try
+        {
+            var paths = e.Data.GetData(System.Windows.DataFormats.FileDrop) as string[];
+            await ((ShellViewModel)DataContext).HandleDropAsync(paths);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(this, ex.Message, "TrueFrame");
+        }
     }
 
     private void ApplyScale(int percent)

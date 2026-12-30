@@ -1,0 +1,44 @@
+<UserControl x:Class="TrueFrame.Views.IsoBuilderView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Shown"/>
+  </UserControl.Resources>
+  <Border Margin="0,0,16,16" Padding="{DynamicResource CardPad}" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}">
+    <StackPanel>
+      <TextBlock Margin="0,0,0,12" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="{Binding WarningText}"/>
+      <StackPanel Margin="0,0,0,12" Visibility="{Binding NeedsAdmin, Converter={StaticResource Shown}}">
+        <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" FontWeight="SemiBold" Text="{Binding AdminText}"/>
+        <Button HorizontalAlignment="Left" Content="{Binding RelaunchText}" Command="{Binding RelaunchCommand}"/>
+      </StackPanel>
+      <StackPanel IsEnabled="{Binding IsIdle}">
+        <TextBlock Text="{Binding SourceLabel}"/>
+        <TextBox Margin="0,4,0,8" AutomationProperties.Name="{Binding SourceLabel}" Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"/>
+        <WrapPanel Margin="0,0,0,8">
+          <Button Margin="0,0,8,8" Content="{Binding BrowseIsoText}" Click="BrowseIso"/>
+          <Button Margin="0,0,8,8" Content="{Binding BrowseFolderText}" Click="BrowseSource"/>
+          <Button Margin="0,0,8,8" Content="{Binding ReadText}" Command="{Binding ReadCommand}"/>
+        </WrapPanel>
+        <TextBlock Text="{Binding EditionLabel}"/>
+        <ComboBox Margin="0,4,0,12" AutomationProperties.Name="{Binding EditionLabel}" DisplayMemberPath="Name" ItemsSource="{Binding Editions}" SelectedItem="{Binding Edition}"/>
+        <TextBlock Text="{Binding WorkLabel}"/>
+        <TextBox Margin="0,4,0,8" AutomationProperties.Name="{Binding WorkLabel}" Text="{Binding WorkDirectory, UpdateSourceTrigger=PropertyChanged}"/>
+        <Button Margin="0,0,0,12" HorizontalAlignment="Left" Content="{Binding BrowseFolderText}" Click="BrowseWork"/>
+        <CheckBox Margin="0,0,0,12" Content="{Binding DriversText}" IsChecked="{Binding IncludeDrivers}"/>
+        <TextBlock Text="{Binding LocaleLabel}"/>
+        <TextBox Margin="0,4,0,8" AutomationProperties.Name="{Binding LocaleLabel}" Text="{Binding Locale, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Text="{Binding TimeZoneLabel}"/>
+        <ComboBox Margin="0,4,0,8" AutomationProperties.Name="{Binding TimeZoneLabel}" ItemsSource="{Binding TimeZones}" SelectedItem="{Binding TimeZone}"/>
+        <TextBlock Text="{Binding ComputerLabel}"/>
+        <TextBox Margin="0,4,0,12" MaxLength="15" AutomationProperties.Name="{Binding ComputerLabel}" Text="{Binding ComputerName, UpdateSourceTrigger=PropertyChanged}"/>
+      </StackPanel>
+      <WrapPanel>
+        <Button Margin="0,0,8,8" Content="{Binding BuildText}" Command="{Binding BuildCommand}"/>
+        <Button Margin="0,0,8,8" Content="{Binding CancelText}" Command="{Binding CancelCommand}"/>
+        <Button Margin="0,0,8,8" Content="{Binding OpenResultText}" Command="{Binding OpenResultCommand}"/>
+      </WrapPanel>
+      <ProgressBar Height="4" Margin="0,0,0,8" IsIndeterminate="{Binding IsBusy}" Visibility="{Binding IsBusy, Converter={StaticResource Shown}}"/>
+      <TextBlock TextWrapping="Wrap" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite"/>
+    </StackPanel>
+  </Border>
+</UserControl>

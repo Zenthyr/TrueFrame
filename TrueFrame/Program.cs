@@ -8,6 +8,9 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // --restore-all wins over every other switch.
+        if (DiffCli.IsRequested(args) && !args.Contains("--restore-all", StringComparer.OrdinalIgnoreCase))
+            return DiffCli.Run(args);
         bool tray = args.Contains("--tray", StringComparer.OrdinalIgnoreCase)
             && !args.Contains("--restore-all", StringComparer.OrdinalIgnoreCase)
             && !CliRunner.IsRequested(args);
